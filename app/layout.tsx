@@ -9,15 +9,15 @@ export const metadata: Metadata = {
   title: "CryptoParlay — Copy trading signals and referral earnings",
   description: "Copy trading signals and referral earnings in one wallet with CryptoParlay.",
   applicationName: "CryptoParlay",
-  manifest: "/manifest.webmanifest?v=6",
+  manifest: "/manifest.webmanifest?v=7",
   appleWebApp: { capable: true, title: "CryptoParlay", statusBarStyle: "default" },
   icons: {
     icon: [
-      { url: "/cryptoparley-icon-192.png?v=1", sizes: "192x192", type: "image/png" },
-      { url: "/cryptoparley-icon-512.png?v=1", sizes: "512x512", type: "image/png" },
-      { url: "/cryptoparley-icon.svg?v=3", type: "image/svg+xml" },
+      { url: "/cryptoparley-icon-192.png?v=2", sizes: "192x192", type: "image/png" },
+      { url: "/cryptoparley-icon-512.png?v=2", sizes: "512x512", type: "image/png" },
+      { url: "/cryptoparley-icon.svg?v=4", type: "image/svg+xml" },
     ],
-    apple: [{ url: "/apple-touch-icon.png?v=1", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: "/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     title: "CryptoParlay — Copy trading signals and referral earnings",
