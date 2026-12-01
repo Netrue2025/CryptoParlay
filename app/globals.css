@@ -1331,3 +1331,24 @@ body{background:#F8FAFC;color:#1A202C}
 }
 .landing-install-button svg{color:#172033;stroke-width:2.4}
 .landing-site .landing-install-button svg{color:#172033!important;stroke-width:2.5}
+
+/* Chocolate brown actions on the landing, onboarding, and account entry pages. */
+.landing-site .landing-header-cta,.landing-site .install-panel-cta,.landing-site .landing-install-button{border-color:#603A2C!important;background:linear-gradient(135deg,#A96E4B 0%,#603A2C 100%)!important;color:#fff!important;box-shadow:0 8px 20px #603A2C38!important}
+.landing-site .landing-header-cta:hover,.landing-site .install-panel-cta:hover,.landing-site .landing-install-button:hover{background:linear-gradient(135deg,#965D3D 0%,#4B2B20 100%)!important;filter:none;transform:translateY(-1px)}
+.landing-site .landing-signin,.landing-site .level-link{color:#8A573C!important}
+.landing-site[data-theme="dark"] .landing-signin,.landing-site[data-theme="dark"] .level-link{color:#D6A17F!important}
+.welcome-intro{--welcome-accent:#9B6547!important}
+.welcome-intro .intro-progress-bars span.filled{background:linear-gradient(90deg,#C28A65,#704530)}
+.welcome-intro .intro-eyebrow,.welcome-intro .intro-copy h1 span,.welcome-intro .intro-signin span{color:#986244}
+.welcome-intro .intro-next{border:1px solid #6B422F;background:linear-gradient(135deg,#A96E4B 0%,#603A2C 100%);color:#fff;box-shadow:0 8px 22px #603A2C44}
+.welcome-intro .intro-next:hover{background:linear-gradient(135deg,#965D3D 0%,#4B2B20 100%);filter:none}
+.auth-submit,.auth-install-gate a,.auth-demo-access button,.verify-submit:not(:disabled),.pre-dashboard-primary{border-color:#603A2C!important;background:linear-gradient(135deg,#A96E4B 0%,#603A2C 100%)!important;color:#fff!important;box-shadow:0 8px 20px #603A2C35!important;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.auth-submit:hover,.auth-install-gate a:hover,.auth-demo-access button:hover,.verify-submit:not(:disabled):hover,.pre-dashboard-primary:hover{background:linear-gradient(135deg,#965D3D 0%,#4B2B20 100%)!important;filter:none;transform:translateY(-1px)}
+.auth-submit:focus-visible,.auth-demo-access button:focus-visible,.verify-submit:focus-visible,.pre-dashboard-primary:focus-visible,.welcome-intro .intro-next:focus-visible{outline:3px solid #C28A65;outline-offset:3px}
+.auth-text-button,.auth-switch a,.auth-header-link,.verify-resend button,.verify-back,.pre-dashboard-secondary{color:#805139!important}
+.auth-consent input,.auth-remember input{accent-color:#805139}
+.verify-submit:disabled{background:#D7D8DA!important;color:#fff!important;box-shadow:none!important}
+.pre-dashboard-primary:disabled{background:#D7D8DA!important;color:#fff!important;box-shadow:none!important;cursor:not-allowed;transform:none}
+.pre-dashboard-reset-page .pre-dashboard-secondary{border:0;background:transparent;font-weight:700}
+.auth-demo-access{border-color:#E5D7CC;background:linear-gradient(145deg,#FBF7F3,#F1E8E0)}
+.auth-demo-access button{min-height:44px;border-radius:10px;font-size:13px}

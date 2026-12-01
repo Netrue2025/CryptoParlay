@@ -121,7 +121,7 @@ export function SignInPage() {
     try {
       const email = String(formData.get("email") ?? "").trim().toLowerCase();
       if (isDemoCredential(email, password)) {
-        if (!startDemoSession()) throw new Error("Demo access is only available in local development.");
+        if (!startDemoSession()) throw new Error("Demo access could not be saved in this browser. Enable local storage and try again.");
         router.push("/dashboard");
         return;
       }
@@ -141,7 +141,7 @@ export function SignInPage() {
         <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
         {notice && <p className="auth-notice" role="status">{notice}</p>}
       </form>
-      {process.env.NODE_ENV === "development" && <aside className="auth-demo-access"><div><strong>Local demo access</strong><span>Sample dashboard · no account service needed</span></div><dl><div><dt>Email</dt><dd>{DEMO_EMAIL}</dd></div><div><dt>Password</dt><dd>{DEMO_PASSWORD}</dd></div></dl><button type="button" onClick={() => { if (startDemoSession()) router.push("/dashboard"); else setNotice("Demo access is unavailable in this browser."); }}>Open demo dashboard</button></aside>}
+      <aside className="auth-demo-access"><div><strong>Demo account</strong><span>Sample dashboard · works without a live account service</span></div><dl><div><dt>Email</dt><dd>{DEMO_EMAIL}</dd></div><div><dt>Password</dt><dd>{DEMO_PASSWORD}</dd></div></dl><button type="button" onClick={() => { if (startDemoSession()) router.push("/dashboard"); else setNotice("Demo access could not be saved in this browser. Enable local storage and try again."); }}>Open demo dashboard</button></aside>
       <p className="auth-switch">New to CryptoParlay? <a href="/sign-up">Create an account</a></p>
     </section>
   </main></>;

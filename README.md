@@ -23,6 +23,15 @@ npm install
 npm run start:dev
 ```
 
+### Demo sign-in
+
+The sign-in page includes a browser-only demo account that also works after deployment:
+
+- Email: `demo@cryptoparley.com`
+- Password: `Demo123!`
+
+This opens a sample dashboard without contacting the account API. Demo data stays local to that browser session; demo actions do not create an authenticated customer account or persist changes.
+
 For production, set `ACCOUNT_API_URL` on the frontend deployment to the backend's HTTPS origin (no `/auth` path). The frontend sends account requests through its same-origin `/api/account` proxy, which keeps session cookies first-party; this server-side variable can be configured without exposing the API host to browsers. Set `NEXT_PUBLIC_SITE_URL` to the deployed frontend origin for correct referral links. `NEXT_PUBLIC_API_URL` is only needed for local development when using a separate API host. See `.env.example` and configure backend values from `backend/.env.example`.
 
 The referral commission rates and membership thresholds are intentionally awaiting product values, as specified in the PRD. Wallet, chain, trading provider, and store credentials also require environment configuration before production use.

@@ -33,10 +33,10 @@ export function ForgotPasswordPage() {
     } catch (error) { setNotice(error instanceof Error ? error.message : "Unable to send a reset code. Please try again."); }
     finally { setBusy(false); }
   }
-  return <>{busy && <AppPreloader label="Sending reset code…" />}<main className={styles.page}><section className={styles.card} aria-labelledby="forgot-title">
+  return <>{busy && <AppPreloader label="Sending reset code…" />}<main className={`${styles.page} pre-dashboard-reset-page`}><section className={styles.card} aria-labelledby="forgot-title">
     <div className={styles.illustration} aria-hidden="true"><div className={styles.envelope} /><div className={styles.lockTile}><LockKeyhole size={38} strokeWidth={2.4} /></div></div>
     <header className={styles.heading}><h1 id="forgot-title">Forgot Password?</h1><p>No worries! Enter your email and we’ll send you a code to reset your password.</p></header>
-    <form className={styles.form} onSubmit={submit}><div className={styles.field}><label htmlFor="reset-email">Email</label><input id="reset-email" name="email" type="email" autoComplete="email" placeholder="Enter your email" required /></div><button className={styles.submit} type="submit" disabled={busy}>Send Reset Code</button>{notice && <p className={styles.notice} role="status">{notice}</p>}</form>
+    <form className={styles.form} onSubmit={submit}><div className={styles.field}><label htmlFor="reset-email">Email</label><input id="reset-email" name="email" type="email" autoComplete="email" placeholder="Enter your email" required /></div><button className={`${styles.submit} pre-dashboard-primary`} type="submit" disabled={busy}>Send Reset Code</button>{notice && <p className={styles.notice} role="status">{notice}</p>}</form>
     <p className={styles.switch}>Remember your password? <a href="/sign-in">Sign In</a></p>
   </section></main></>;
 }
@@ -85,13 +85,13 @@ export function ResetPasswordPage() {
   }
   if (!email) return <main className={styles.page} aria-busy="true" />;
   if (resetComplete) return <AuthSuccess title="Password Changed!" description="Your password has been successfully updated. Sign in with your new password to continue." action="Continue to Sign In" onContinue={() => router.replace("/sign-in")} />;
-  return <>{busy && <AppPreloader label="Resetting your password…" />}<main className={styles.page}><section className={styles.card} aria-labelledby="reset-title">
+  return <>{busy && <AppPreloader label="Resetting your password…" />}<main className={`${styles.page} pre-dashboard-reset-page`}><section className={styles.card} aria-labelledby="reset-title">
     <header className={styles.heading}><h1 id="reset-title">Reset Your Password</h1><p>Enter the code we sent to <strong>{email}</strong> and your new password below.</p></header>
     <form className={styles.form} onSubmit={submit}>
       <div className={styles.codeInputs} onPaste={paste} role="group" aria-label="6-digit reset code">{digits.map((digit, index) => <input key={index} ref={(element) => { inputs.current[index] = element; }} aria-label={`Code digit ${index + 1}`} inputMode="numeric" autoComplete={index === 0 ? "one-time-code" : "off"} pattern="[0-9]*" maxLength={1} value={digit} onChange={(event) => updateDigit(index, event.target.value)} onKeyDown={(event) => keyDown(index, event)} placeholder="–" required />)}</div>
       <PasswordField id="new-password" label="New Password" placeholder="Enter new password" value={password} onChange={setPassword} /><PasswordRules password={password} />
       <PasswordField id="confirm-new-password" label="Confirm Password" placeholder="Confirm new password" value={confirmation} onChange={setConfirmation} />
-      <button className={styles.submit} type="submit" disabled={busy || digits.some((digit) => !digit)}>Reset Password</button>{notice && <p className={styles.notice} role="status">{notice}</p>}
-    </form><button className={styles.back} type="button" onClick={() => router.push("/forgot-password")}>Send a new code</button>
+      <button className={`${styles.submit} pre-dashboard-primary`} type="submit" disabled={busy || digits.some((digit) => !digit)}>Reset Password</button>{notice && <p className={styles.notice} role="status">{notice}</p>}
+    </form><button className={`${styles.back} pre-dashboard-secondary`} type="button" onClick={() => router.push("/forgot-password")}>Send a new code</button>
   </section></main></>;
 }
