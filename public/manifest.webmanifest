@@ -1,0 +1,18 @@
+{
+  "id": "/pwa",
+  "name": "CryptoParlay",
+  "short_name": "CryptoParlay",
+  "description": "Copy trading signals and referral earnings in one wallet.",
+  "start_url": "/pwa?source=homescreen",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "launch_handler": { "client_mode": "navigate-existing" },
+  "orientation": "portrait",
+  "background_color": "#F8FAFC",
+  "theme_color": "#F8FAFC",
+  "icons": [
+    { "src": "/cryptoparley-icon.svg?v=2", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/cryptoparley-logo.png", "sizes": "1254x1254", "type": "image/png", "purpose": "any" }
+  ]
+}

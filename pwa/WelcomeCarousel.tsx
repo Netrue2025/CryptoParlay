@@ -1,0 +1,53 @@
+"use client";
+
+import { useState } from "react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { markAppSetupComplete } from "../lib/referral-install";
+import { SetupVisual } from "./SetupVisual";
+
+const slides = [
+  {
+    eyebrow: "01 / MARKET VIEW",
+    title: <>Your portfolio.<br /><span>At a glance.</span></>,
+    copy: "Balance. Markets. One view.",
+  },
+  {
+    eyebrow: "02 / COPY TRADING",
+    title: <>Signals.<br /><span>Your control.</span></>,
+    copy: "Choose. Set an amount. Pause anytime.",
+  },
+  {
+    eyebrow: "03 / WALLET",
+    title: <>Every move.<br /><span>Clearly tracked.</span></>,
+    copy: "Deposits. Withdrawals. Updates.",
+  },
+] as const;
+
+export function WelcomeCarousel() {
+  const router = useRouter();
+  const [active, setActive] = useState(0);
+  const slide = slides[active];
+  const finish = (destination: "/sign-up" | "/sign-in") => {
+    markAppSetupComplete();
+    router.push(destination);
+  };
+  const next = () => active < slides.length - 1 ? setActive(active + 1) : finish("/sign-up");
+
+  return <main className="welcome-page welcome-light welcome-intro">
+    <div className="welcome-shell">
+      <a className="welcome-brand" href="/pwa" aria-label="CryptoParlay"><span className="brand-icon-crop"><img src="/cryptoparley-logo.png" alt="" /></span><span>CryptoParlay</span></a>
+      <div className="intro-progress" aria-label={`Step ${active + 1} of ${slides.length}`}>
+        <div className="intro-progress-label"><span>APP TOUR</span><b>{String(active + 1).padStart(2, "0")} <i>/ {String(slides.length).padStart(2, "0")}</i></b></div>
+        <div className="intro-progress-bars">{slides.map((item, index) => <span key={item.eyebrow} className={index <= active ? "filled" : ""} />)}</div>
+      </div>
+      <section className="intro-stage" key={active} aria-live="polite">
+        <div className="intro-copy"><span className="intro-eyebrow">{slide.eyebrow}</span><h1>{slide.title}</h1><p>{slide.copy}</p></div>
+        <SetupVisual step={active} />
+      </section>
+      <div className="intro-bottom"><div className="intro-controls"><button className="intro-back" type="button" onClick={() => setActive(Math.max(0, active - 1))} disabled={active === 0} aria-label="Previous step"><ArrowLeft size={18} /></button><button className="intro-next" type="button" onClick={next}>{active === slides.length - 1 ? "Create account" : "Continue"}{active === slides.length - 1 ? <Check size={17} /> : <ArrowRight size={17} />}</button></div>
+        {active === slides.length - 1 && <button className="intro-signin" type="button" onClick={() => finish("/sign-in")}>Already have an account? <span>Sign in</span></button>}
+      </div>
+    </div>
+  </main>;
+}

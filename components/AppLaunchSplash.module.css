@@ -1,0 +1,54 @@
+.screen{position:fixed;z-index:3000;inset:0;display:flex;min-height:100svh;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at 50% 54%,#34291f 0,#211b16 39%,#171512 78%);color:#f3eee6;font-family:Arial,Helvetica,sans-serif}
+.screen::before{position:absolute;inset:0;background:linear-gradient(135deg,#ffffff03 25%,transparent 25%,transparent 50%,#ffffff03 50%,#ffffff03 75%,transparent 75%);background-size:34px 34px;opacity:.12;content:"";mask-image:linear-gradient(transparent,#000)}
+.scene{position:relative;width:min(88vw,360px);height:300px;margin-top:-22px;perspective:900px}
+.wallet{position:absolute;z-index:2;left:50%;bottom:6px;width:218px;overflow:visible;transform:translateX(-50%);filter:drop-shadow(0 20px 24px #05040366);animation:wallet-arrive .6s cubic-bezier(.2,.8,.2,1) both}
+.coin{position:absolute;z-index:3;display:grid;width:65px;height:65px;place-items:center;border:4px solid #ffffff3d;border-radius:50%;background:radial-gradient(circle at 34% 25%,#fff8,#ffffff0b 42%),linear-gradient(145deg,#514638,#211c17 70%);box-shadow:inset 0 0 0 3px #100d0a66,0 12px 22px #05040366;backface-visibility:hidden;transform-style:preserve-3d}
+.coin::after{position:absolute;inset:5px;border:1px solid #ffffff54;border-radius:50%;content:""}
+.coin img{width:33px;height:33px;object-fit:contain;filter:drop-shadow(0 2px 2px #0005)}
+.bitcoin{top:51px;left:calc(50% - 32px);background:radial-gradient(circle at 30% 22%,#ffd58e,#f7931a 48%,#9d4c08 100%);animation:bitcoin-roll 4s cubic-bezier(.3,.05,.7,1) both}
+.ethereum{top:0;left:27px;width:49px;height:49px;background:radial-gradient(circle at 35% 25%,#fafbff,#888ba1 50%,#444554);animation:ethereum-join 3.75s cubic-bezier(.18,.75,.3,1) both}
+.ethereum img,.tron img{width:25px;height:25px}
+.tron{top:30px;right:25px;width:53px;height:53px;background:radial-gradient(circle at 35% 25%,#ff9b9b,#ef0027 49%,#750018);animation:tron-join 3.65s cubic-bezier(.18,.75,.3,1) both}
+.sparkleOne,.sparkleTwo{position:absolute;width:7px;height:7px;border-radius:50%;background:#c7f464;box-shadow:0 0 18px #c7f464;opacity:0;animation:sparkle .7s 2.35s ease-out both}
+.sparkleOne{left:calc(50% - 58px);top:147px}.sparkleTwo{left:calc(50% + 56px);top:129px;animation-delay:2.55s}
+.ground{position:absolute;left:16%;right:16%;bottom:-4px;height:12px;border-radius:50%;background:#c7f46422;filter:blur(9px);animation:ground-glow 4s ease both}
+.brand{position:relative;display:grid;grid-template-columns:38px auto;align-items:center;column-gap:10px;margin-top:3px;animation:brand-appear .65s .2s ease both}
+.brand>img{grid-row:span 2;width:38px;height:38px;border-radius:11px}
+.brand strong{font-size:21px;letter-spacing:-.055em}.brand strong span{color:#c7f464}
+.brand small{margin-top:3px;color:#a89f94;font-size:8px;font-weight:700;letter-spacing:.19em}
+.loading{display:flex;gap:6px;margin-top:27px}.loading span{width:5px;height:5px;border-radius:50%;background:#c7f464;animation:loading-dot .9s ease-in-out infinite alternate}.loading span:nth-child(2){animation-delay:.15s}.loading span:nth-child(3){animation-delay:.3s}
+@keyframes bitcoin-roll{0%{opacity:0;transform:translate3d(-155px,-26px,0) rotateY(0) rotateZ(-220deg) scale(.55)}14%{opacity:1}42%{transform:translate3d(0,0,0) rotateY(760deg) rotateZ(18deg) scale(1)}53%{transform:translate3d(0,0,0) rotateY(960deg) rotateZ(0) scale(1)}69%{transform:translate3d(0,145px,-50px) rotateY(1280deg) rotateZ(0) scale(.68)}78%,100%{opacity:0;transform:translate3d(0,145px,-50px) rotateY(1420deg) scale(.35)}}
+@keyframes ethereum-join{0%,17%{opacity:0;transform:translate3d(-35px,-68px,0) rotateY(0) rotateZ(-200deg) scale(.2)}35%{opacity:1}57%{transform:translate3d(0,0,0) rotateY(440deg) rotateZ(0) scale(1)}69%,100%{opacity:0;transform:translate3d(22px,126px,-60px) rotateY(750deg) scale(.35)}}
+@keyframes tron-join{0%,32%{opacity:0;transform:translate3d(38px,-64px,0) rotateY(0) rotateZ(180deg) scale(.2)}49%{opacity:1}62%{transform:translate3d(0,0,0) rotateY(410deg) scale(1)}75%,100%{opacity:0;transform:translate3d(-20px,108px,-55px) rotateY(700deg) scale(.35)}}
+@keyframes wallet-arrive{from{opacity:0;transform:translate(-50%,18px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes brand-appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sparkle{0%{opacity:0;transform:scale(.3)}40%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(.1)}}
+@keyframes ground-glow{0%,55%{opacity:0}76%,100%{opacity:1}}
+@keyframes loading-dot{to{opacity:.3;transform:translateY(-3px)}}
+@media(max-width:480px){.scene{height:270px}.wallet{width:192px}.bitcoin{top:40px}.ethereum{left:12px}.tron{right:12px}}
+@media(prefers-reduced-motion:reduce){.coin,.wallet,.brand,.sparkleOne,.sparkleTwo,.ground,.loading span{animation-duration:.01ms!important;animation-iteration-count:1!important}.coin{opacity:1}.bitcoin{transform:translateY(98px) scale(.5);opacity:0}.ethereum,.tron{opacity:0}}
+.brand>img{object-fit:contain;filter:drop-shadow(0 0 10px #e3bd584d);animation:brand-mark-enter .8s .15s cubic-bezier(.2,.8,.2,1) both,brand-mark-glow 2.4s 1s ease-in-out infinite alternate}
+@keyframes brand-mark-enter{from{opacity:0;transform:scale(.72) rotate(-12deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes brand-mark-glow{from{filter:drop-shadow(0 0 3px #e3bd5833)}to{filter:drop-shadow(0 0 13px #e3bd5877)}}
+.screen{background:radial-gradient(ellipse at 50% 54%,#e8dfc4 0,#f4f1e8 43%,#f8f7f2 80%);color:#292820}
+.screen::before{opacity:.05}
+.brand strong span{color:#d2a63b}
+.sparkleOne,.sparkleTwo,.ground{background-color:#d2a63b;box-shadow:0 0 18px #d2a63b}
+.loading span{background:#245b3c;box-shadow:0 0 10px #245b3c44}
+@media(prefers-reduced-motion:reduce){.brand>img{animation:none}}
+.wallet{filter:drop-shadow(0 20px 24px #24170f70)}
+.screen{background:radial-gradient(ellipse at 50% 53%,#493322 0,#2d2119 45%,#181512 88%);color:#F8FAFC}
+.screen::before{opacity:.08}
+.sparkleOne,.sparkleTwo{background:#F4B400;box-shadow:0 0 18px #F4B400}
+.ground{background:#A8794B44;box-shadow:0 0 18px #A8794B44}
+.brand{display:flex;flex-direction:column;align-items:center;gap:0;margin-top:11px;text-align:center;animation:brand-appear .38s ease both}
+.brand>img{width:56px;height:56px;margin-bottom:9px;border:1px solid #ffffff38;border-radius:17px;background:#1A202C;object-fit:contain;filter:drop-shadow(0 0 10px #F4B40055);animation:brand-mark-enter .55s cubic-bezier(.2,.8,.2,1) both,brand-mark-glow 2.4s .6s ease-in-out infinite alternate}
+.brand strong{color:#F8FAFC;font-size:24px;letter-spacing:-.055em;line-height:1.1}
+.brand strong span{color:#F4B400}
+.brand small{margin-top:8px;color:#E8D8C7;font-size:10px;font-weight:750;letter-spacing:.17em;text-shadow:0 1px 8px #0008}
+.loading{margin-top:18px}
+.loading span{background:#F4B400;box-shadow:0 0 10px #F4B40066}
+@keyframes brand-mark-enter{from{opacity:0;transform:scale(.72) rotate(-12deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes brand-mark-glow{from{filter:drop-shadow(0 0 3px #F4B40033)}to{filter:drop-shadow(0 0 13px #F4B40088)}}
+@media(max-width:480px){.scene{margin-top:-18px}.brand>img{width:52px;height:52px}.brand strong{font-size:23px}.brand small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.brand>img{animation:none}}

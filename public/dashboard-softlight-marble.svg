@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 492 850" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2=".88">
+      <stop stop-color="#FFF1D1"/>
+      <stop offset=".32" stop-color="#FFF8EA"/>
+      <stop offset=".6" stop-color="#F5F6FA"/>
+      <stop offset="1" stop-color="#DCE7F8"/>
+    </linearGradient>
+    <linearGradient id="champagne" x1=".16" y1="0" x2=".82" y2="1">
+      <stop stop-color="#FFD783" stop-opacity=".95"/>
+      <stop offset=".28" stop-color="#F6D58B" stop-opacity=".74"/>
+      <stop offset=".67" stop-color="#F4B323" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#FFF0D0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="goldEdge" x1="0" y1="0" x2=".92" y2="1">
+      <stop stop-color="#FFFDF8" stop-opacity=".92"/>
+      <stop offset=".52" stop-color="#F4B323" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="mist" x1=".05" y1=".06" x2=".96" y2=".85">
+      <stop stop-color="#DCE6F5" stop-opacity=".06"/>
+      <stop offset=".4" stop-color="#C8D8F1" stop-opacity=".66"/>
+      <stop offset="1" stop-color="#AFC4E8" stop-opacity=".72"/>
+    </linearGradient>
+    <linearGradient id="blueRidge" x1="0" y1="0" x2=".82" y2="1">
+      <stop stop-color="#FFFFFF" stop-opacity=".8"/>
+      <stop offset=".48" stop-color="#E6EDF9" stop-opacity=".27"/>
+      <stop offset="1" stop-color="#AFC4E8" stop-opacity=".42"/>
+    </linearGradient>
+    <linearGradient id="lowerRibbons" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#F4B323" stop-opacity=".54"/>
+      <stop offset=".38" stop-color="#FFE6B1" stop-opacity=".24"/>
+      <stop offset=".68" stop-color="#E6EDF9" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#AFC4E8" stop-opacity=".52"/>
+    </linearGradient>
+    <radialGradient id="warmLight" cx=".08" cy=".2" r=".78">
+      <stop stop-color="#FFD47A" stop-opacity=".8"/>
+      <stop offset=".43" stop-color="#FFE7B4" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#FFE7B4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="coolLight" cx=".92" cy=".28" r=".72">
+      <stop stop-color="#BBD0F2" stop-opacity=".82"/>
+      <stop offset=".54" stop-color="#DCE6F5" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#DCE6F5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lowerAmber" cx=".04" cy=".82" r=".58">
+      <stop stop-color="#F4B323" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#F4B323" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soften" x="-24%" y="-24%" width="148%" height="148%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <path fill="url(#base)" d="M0 0h492v850H0z"/>
+  <path fill="url(#warmLight)" d="M0 0h492v850H0z"/>
+  <path fill="url(#coolLight)" d="M0 0h492v850H0z"/>
+  <path fill="url(#lowerAmber)" d="M0 0h492v850H0z"/>
+  <!-- Broad champagne fold crossing the screen, with a lit edge. -->
+  <path fill="url(#champagne)" d="M266-42 333-10 255 111 211 195 175 286 142 358 89 421 37 389 88 305 119 224 161 137 212 53Z"/>
+  <path fill="url(#goldEdge)" d="m270-29 27 12-76 125-45 88-37 91-37 77-44 55-12-8 41-74 39-98 42-91 49-82Z"/>
+  <!-- Cool blue glass sweep on the right side. -->
+  <path fill="url(#mist)" d="m381-36 152 12v469l-83 77-66-57 47-97 17-112-39-98-52-84Z"/>
+  <path fill="url(#blueRidge)" d="m449-21 74 10v408l-38 34 6-103-14-117-27-97Z"/>
+  <!-- Soft flowing bands give the lower edge its satin, marble-like depth. -->
+  <path fill="url(#lowerRibbons)" d="M-30 662c94-54 155-89 247-78 83 10 119 48 196 18 39-15 66-48 105-57v335H-30Z"/>
+  <path d="M-32 690c100-57 170-94 261-82 81 11 121 48 195 18 40-16 69-47 107-58" fill="none" stroke="#FFFDF8" stroke-opacity=".88" stroke-width="5"/>
+  <path d="M-30 714c109-55 178-89 267-77 79 10 124 45 195 16 42-17 67-42 100-52" fill="none" stroke="#F4B323" stroke-opacity=".36" stroke-width="2"/>
+  <path d="M-16 736c116-57 190-85 276-72 79 12 126 44 195 11 41-19 60-35 85-43" fill="none" stroke="#FFFFFF" stroke-opacity=".65" stroke-width="3"/>
+  <path d="M-22 320c66-52 124-68 186-51 39 10 64 30 101 32" fill="none" stroke="#FFFDF8" stroke-opacity=".56" stroke-width="22" filter="url(#soften)"/>
+  <path d="M-42 486c77-34 116-45 174-26" fill="none" stroke="#F4B323" stroke-opacity=".2" stroke-width="20" filter="url(#soften)"/>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 760" fill="none">
+  <defs>
+    <linearGradient id="back" x1="105" y1="32" x2="901" y2="731" gradientUnits="userSpaceOnUse"><stop stop-color="#162941"/><stop offset="1" stop-color="#0b1220"/></linearGradient>
+    <linearGradient id="glow" x1="720" y1="132" x2="534" y2="655" gradientUnits="userSpaceOnUse"><stop stop-color="#31d6c7" stop-opacity=".18"/><stop offset="1" stop-color="#31d6c7" stop-opacity="0"/></linearGradient>
+    <linearGradient id="line" x1="206" y1="508" x2="791" y2="258" gradientUnits="userSpaceOnUse"><stop stop-color="#31d6c7"/><stop offset="1" stop-color="#a4fff2"/></linearGradient>
+    <filter id="shadow" x="194" y="100" width="622" height="650" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="22"/></filter>
+  </defs>
+  <rect width="1000" height="760" rx="34" fill="url(#back)"/>
+  <circle cx="685" cy="352" r="280" fill="url(#glow)"/>
+  <g opacity=".22" stroke="#7991aa"><path d="M95 177h810M95 257h810M95 337h810M95 417h810M95 497h810M95 577h810M95 657h810M175 110v577M275 110v577M375 110v577M475 110v577M575 110v577M675 110v577M775 110v577M875 110v577"/></g>
+  <ellipse cx="514" cy="686" rx="224" ry="26" fill="#31d6c7" opacity=".12" filter="url(#shadow)"/>
+  <g transform="rotate(-6 510 380)">
+    <rect x="286" y="88" width="438" height="596" rx="34" fill="#0b1220" stroke="#506176" stroke-width="3"/>
+    <rect x="302" y="104" width="406" height="564" rx="22" fill="#111b2e"/>
+    <rect x="433" y="113" width="145" height="10" rx="5" fill="#30445c"/>
+    <text x="333" y="168" fill="#f4f7fb" font-family="Arial,sans-serif" font-size="22" font-weight="700">CryptoParlay</text>
+    <circle cx="668" cy="161" r="17" fill="#1e2b3b"/><circle cx="668" cy="161" r="4" fill="#31d6c7"/>
+    <text x="334" y="222" fill="#9eafc1" font-family="Arial,sans-serif" font-size="13">TOTAL PORTFOLIO</text>
+    <text x="332" y="266" fill="#f4f7fb" font-family="Arial,sans-serif" font-size="39" font-weight="700">$24,680.42</text>
+    <rect x="336" y="283" width="105" height="28" rx="14" fill="#31d6c7" fill-opacity=".13"/>
+    <text x="352" y="302" fill="#57e4cd" font-family="Arial,sans-serif" font-size="13" font-weight="700">↗ 8.42% today</text>
+    <path d="M337 462c43-7 50-47 83-36s53-50 87-31 50-57 82-39 49-59 85-46" stroke="#31d6c7" stroke-width="4" stroke-linecap="round"/>
+    <path d="M337 462c43-7 50-47 83-36s53-50 87-31 50-57 82-39 49-59 85-46v91H337v61Z" fill="#31d6c7" fill-opacity=".1"/>
+    <text x="337" y="350" fill="#93a4b7" font-family="Arial,sans-serif" font-size="12">PORTFOLIO PERFORMANCE</text>
+    <rect x="335" y="495" width="340" height="1" fill="#2b3b50"/>
+    <text x="337" y="528" fill="#f4f7fb" font-family="Arial,sans-serif" font-size="14" font-weight="700">Active signals</text>
+    <text x="640" y="528" fill="#57e4cd" font-family="Arial,sans-serif" font-size="13">3 running</text>
+    <rect x="336" y="546" width="340" height="54" rx="13" fill="#19263a"/>
+    <circle cx="362" cy="573" r="13" fill="#f7931a"/><text x="357" y="578" fill="#fff" font-family="Arial,sans-serif" font-size="12" font-weight="700">₿</text>
+    <text x="387" y="569" fill="#f4f7fb" font-family="Arial,sans-serif" font-size="13" font-weight="700">BTC / USDT</text><text x="387" y="587" fill="#8fa2b8" font-family="Arial,sans-serif" font-size="11">Momentum strategy</text>
+    <text x="612" y="578" fill="#57e4cd" font-family="Arial,sans-serif" font-size="13" font-weight="700">+4.8%</text>
+    <rect x="336" y="613" width="340" height="1" fill="#2b3b50"/>
+    <text x="336" y="646" fill="#8295aa" font-family="Arial,sans-serif" font-size="10">⌂     Markets       Signals       Network       Wallet</text>
+  </g>
+  <rect x="687" y="185" width="234" height="84" rx="17" fill="#17263a" stroke="#344a60"/>
+  <circle cx="719" cy="227" r="17" fill="#31d6c7" fill-opacity=".16"/><path d="m712 227 5 5 10-11" stroke="#31d6c7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="746" y="221" fill="#a9b9ca" font-family="Arial,sans-serif" font-size="12">SIGNAL COPIED</text><text x="746" y="242" fill="#f4f7fb" font-family="Arial,sans-serif" font-size="14" font-weight="700">BTC momentum</text>
+  <rect x="79" y="515" width="233" height="91" rx="17" fill="#17263a" stroke="#344a60"/>
+  <circle cx="113" cy="560" r="18" fill="#31d6c7" fill-opacity=".16"/><path d="M107 560h12m-6-6v12" stroke="#31d6c7" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="145" y="553" fill="#a9b9ca" font-family="Arial,sans-serif" font-size="12">NETWORK EARNINGS</text><text x="145" y="579" fill="#f4f7fb" font-family="Arial,sans-serif" font-size="19" font-weight="700">+$284.60</text>
+</svg>
