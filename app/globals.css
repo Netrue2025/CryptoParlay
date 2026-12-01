@@ -1378,3 +1378,22 @@ body{background:#F8FAFC;color:#1A202C}
 .admin-app .admin-nav button.active,.admin-app .admin-nav button:hover,.admin-app .admin-mobile-nav>button.active,.admin-app .admin-mobile-more button.active{background:#FFF5D8!important;color:#9A6D00!important}
 .admin-app .admin-chart-legend i,.admin-app .admin-report-legend .deposit,.admin-app .admin-report-chart .deposit{background:#F4B323!important}
 @media(prefers-reduced-motion:reduce){.landing-site .landing-header-cta,.landing-site .install-panel-cta,.landing-site .landing-install-button,.welcome-intro .intro-next,.auth-submit,.auth-demo-access button,.verify-submit,.pre-dashboard-primary,.admin-app .admin-primary-button,.support-chat-submit,.support-chat-fab,.support-chat-inline-launcher{transition:none!important}}
+
+/* Keep authentication pages quiet and the three-step tour light and uncluttered. */
+.auth-page,.verify-page,.pre-dashboard-reset-page{background:#F8FAFC!important;background-image:none!important}
+.welcome-intro{background:#F8FAFC!important;color:#1A202C!important}
+.welcome-intro .welcome-shell{width:min(100%,560px);padding:20px 26px max(22px,env(safe-area-inset-bottom))}
+.welcome-intro .welcome-brand{color:#1A202C!important}
+.welcome-intro .intro-progress{margin-top:clamp(24px,5vh,44px)}
+.welcome-intro .intro-stage{padding-top:22px;gap:16px}
+.welcome-intro .intro-copy h1{margin:10px 0 8px;font-size:clamp(34px,8vw,46px);line-height:1.02;letter-spacing:-.055em}
+.welcome-intro .intro-copy p{font-size:13px;line-height:1.5}
+.welcome-intro .setup-visual{height:clamp(250px,36vh,330px);border:1px solid #E5E7EB;border-radius:24px;background:linear-gradient(145deg,#FFFFFF 0%,#F8FAFC 68%,#EEF2F9 100%);box-shadow:0 14px 38px #1A202C0A}
+.welcome-intro .setup-visual:before{width:190px;height:190px;right:-80px;top:-100px;background:#F4B32318}
+.welcome-intro .setup-visual:after{width:180px;height:180px;left:-80px;bottom:-110px;background:#A7B5CC20}
+.welcome-intro .setup-phone{border:6px solid #1A202C;border-radius:27px;background:#FFFFFF;box-shadow:0 14px 30px #1A202C20,2px 3px 0 #A7B5CC;color:#1A202C}
+.welcome-intro .setup-float{border-color:#E5E7EB;border-radius:11px;background:#FFFFFFF2;box-shadow:0 7px 20px #1A202C0C;color:#1A202C}
+.welcome-intro .setup-float-safe{max-width:120px}
+.welcome-intro .intro-bottom{margin-top:15px}
+@media(max-width:600px){.welcome-intro .welcome-shell{padding:17px 21px max(18px,env(safe-area-inset-bottom))}.welcome-intro .intro-progress{margin-top:22px}.welcome-intro .intro-stage{gap:12px;padding-top:17px}.welcome-intro .setup-visual{height:clamp(225px,34vh,285px);border-radius:20px}.welcome-intro .intro-copy h1{font-size:clamp(31px,8vw,37px)}.welcome-intro .intro-bottom{margin-top:12px}}
+@media(max-height:720px){.welcome-intro .intro-progress{margin-top:17px}.welcome-intro .intro-stage{padding-top:12px}.welcome-intro .setup-visual{height:clamp(205px,31vh,255px)}.welcome-intro .intro-bottom{margin-top:9px}}

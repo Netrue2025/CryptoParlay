@@ -8,19 +8,19 @@ import { SetupVisual } from "./SetupVisual";
 
 const slides = [
   {
-    eyebrow: "01 / MARKET VIEW",
+    eyebrow: "01 / PORTFOLIO",
     title: <>Your portfolio.<br /><span>At a glance.</span></>,
-    copy: "Balance. Markets. One view.",
+    copy: "Balance. Markets. Performance.",
   },
   {
     eyebrow: "02 / COPY TRADING",
-    title: <>Signals.<br /><span>Your control.</span></>,
-    copy: "Choose. Set an amount. Pause anytime.",
+    title: <>Copy trading.<br /><span>Your call.</span></>,
+    copy: "Choose a strategy. Pause anytime.",
   },
   {
     eyebrow: "03 / WALLET",
-    title: <>Every move.<br /><span>Clearly tracked.</span></>,
-    copy: "Deposits. Withdrawals. Updates.",
+    title: <>Your wallet.<br /><span>Moves, tracked.</span></>,
+    copy: "Deposits. Withdrawals. Activity.",
   },
 ] as const;
 
