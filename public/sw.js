@@ -1,5 +1,5 @@
-const CACHE_NAME = "cryptoparley-pwa-v7";
-const APP_SHELL = ["/pwa", "/cryptoparley-logo.png", "/cryptoparley-icon.svg", "/cryptoparley-iphone-frame.png", "/cryptoparley-phone-screen.svg", "/coin-logos/bitcoin.png", "/coin-logos/ethereum.png", "/coin-logos/tron.png"];
+const CACHE_NAME = "cryptoparley-pwa-v8";
+const APP_SHELL = ["/pwa", "/cryptoparley-logo.png", "/cryptoparley-icon.svg", "/cryptoparley-icon-192.png", "/cryptoparley-icon-512.png", "/apple-touch-icon.png", "/manifest.webmanifest?v=6", "/cryptoparley-iphone-frame.png", "/cryptoparley-phone-screen.svg", "/coin-logos/bitcoin.png", "/coin-logos/ethereum.png", "/coin-logos/tron.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => undefined));
@@ -17,7 +17,7 @@ self.addEventListener("push", (event) => {
   const title = message.title || "CryptoParlay update";
   const options = {
     body: message.body || "You have a new account notification.",
-    icon: "/cryptoparley-icon.svg",
+    icon: "/cryptoparley-icon-192.png",
     tag: message.notificationId || `cryptoparley-${Date.now()}`,
     data: { url: message.url || "/dashboard?view=notifications" },
   };
