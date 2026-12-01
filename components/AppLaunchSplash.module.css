@@ -52,3 +52,20 @@
 @keyframes brand-mark-glow{from{filter:drop-shadow(0 0 3px #F4B40033)}to{filter:drop-shadow(0 0 13px #F4B40088)}}
 @media(max-width:480px){.scene{margin-top:-18px}.brand>img{width:52px;height:52px}.brand strong{font-size:23px}.brand small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.brand>img{animation:none}}
+
+
+.screen{background:radial-gradient(ellipse at 12% 12%,#F6D58B 0,transparent 38%),radial-gradient(ellipse at 92% 13%,#C9D9F5 0,transparent 40%),radial-gradient(ellipse at 80% 100%,#B9CCED99 0,transparent 38%),linear-gradient(118deg,#FFF0D0 0%,#FFF9EF 38%,#EEF2F9 72%,#DCE6F5 100%);color:#172033}
+.screen::before{background:linear-gradient(135deg,#FFFFFF36 25%,transparent 25%,transparent 50%,#FFFFFF36 50%,#FFFFFF36 75%,transparent 75%);opacity:.14}
+.brand strong{color:#172033}
+.brand strong span{color:#D99F00}
+.brand small{color:#596579;text-shadow:none}
+.brand>img{background:#172033}
+.sparkleOne,.sparkleTwo{background:#F4B323;box-shadow:0 0 18px #F4B323}
+.ground{background:#F4B32335;box-shadow:0 0 20px #D99F0055;animation-iteration-count:infinite}
+.loading span{background:#D99F00;box-shadow:0 0 10px #D99F0066}
+.bitcoin{animation:bitcoin-roll 4s cubic-bezier(.3,.05,.7,1) infinite}
+.ethereum{animation:ethereum-join 4s cubic-bezier(.18,.75,.3,1) infinite}
+.tron{animation:tron-join 4s cubic-bezier(.18,.75,.3,1) infinite}
+.sparkleOne,.sparkleTwo{animation-name:splash-sparkle;animation-duration:4s;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+.sparkleOne{animation-delay:2.25s}.sparkleTwo{animation-delay:2.5s}
+@keyframes splash-sparkle{0%,48%,100%{opacity:0;transform:scale(.25)}56%{opacity:1;transform:scale(1.35)}64%{opacity:.25;transform:scale(.5)}}
