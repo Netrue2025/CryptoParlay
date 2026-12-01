@@ -1,6 +1,5 @@
 function serviceBase() {
   if (process.env.NODE_ENV === 'production') {
-    if (!process.env.NEXT_PUBLIC_API_URL) throw new Error('The account service URL is not configured. Set NEXT_PUBLIC_API_URL and rebuild the frontend.');
     return '/api/account';
   }
   if (process.env.NEXT_PUBLIC_API_URL) return process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, '');

@@ -40,7 +40,7 @@ Add these variables to the backend service in Railway (do not upload `.env`):
 - `NODE_ENV`: `production`.
 - `SESSION_SAME_SITE`: `none` when the frontend and API are on different sites; use HTTPS. `lax` is suitable when both are same-site.
 
-Generate a public domain for the backend service. In the frontend Railway service, set `NEXT_PUBLIC_API_URL` to that backend's HTTPS origin, without `/auth`, then redeploy the frontend because Next.js embeds this public variable during its build.
+Generate a public domain for the backend service. In the frontend Railway service, set the server-side variable `ACCOUNT_API_URL` to that backend's HTTPS origin, without `/auth`. The frontend's same-origin `/api/account` proxy reads this variable at runtime; no public API URL or frontend rebuild is needed just to configure the backend origin. Ensure the backend's `FRONTEND_URL` includes the deployed frontend origin, then redeploy/restart both services after changing their environment values.
 
 ## Routes
 

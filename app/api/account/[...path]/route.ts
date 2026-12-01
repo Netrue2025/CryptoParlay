@@ -7,7 +7,7 @@ type RouteContext = { params: { path: string[] } };
 
 async function proxy(request: NextRequest, context: RouteContext) {
   const backend = (process.env.ACCOUNT_API_URL || process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
-  if (!backend) return NextResponse.json({ message: 'The CryptoParlay account service URL is not configured.' }, { status: 503 });
+  if (!backend) return NextResponse.json({ message: 'The account API is not configured. Set ACCOUNT_API_URL on the frontend deployment to the backend HTTPS origin.' }, { status: 503 });
 
   const endpoint = context.params.path.map(encodeURIComponent).join('/');
   const headers = new Headers();

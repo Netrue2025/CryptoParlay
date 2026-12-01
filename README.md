@@ -23,7 +23,7 @@ npm install
 npm run start:dev
 ```
 
-Set `NEXT_PUBLIC_SITE_URL` to the deployed frontend origin for correct referral links. Set `NEXT_PUBLIC_API_URL` to the API origin if the frontend proxy should target a separately deployed backend. Configure the backend values in `backend/.env.example` before connecting real accounts or payment infrastructure.
+For production, set `ACCOUNT_API_URL` on the frontend deployment to the backend's HTTPS origin (no `/auth` path). The frontend sends account requests through its same-origin `/api/account` proxy, which keeps session cookies first-party; this server-side variable can be configured without exposing the API host to browsers. Set `NEXT_PUBLIC_SITE_URL` to the deployed frontend origin for correct referral links. `NEXT_PUBLIC_API_URL` is only needed for local development when using a separate API host. See `.env.example` and configure backend values from `backend/.env.example`.
 
 The referral commission rates and membership thresholds are intentionally awaiting product values, as specified in the PRD. Wallet, chain, trading provider, and store credentials also require environment configuration before production use.
 

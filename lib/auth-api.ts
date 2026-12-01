@@ -2,7 +2,6 @@ export type AuthUser = { id: string; fullName: string; email: string; role: stri
 
 function apiBase() {
   if (process.env.NODE_ENV === 'production') {
-    if (!process.env.NEXT_PUBLIC_API_URL) throw new Error('The account service URL is not configured. Set NEXT_PUBLIC_API_URL and rebuild the frontend.');
     // Keep the session cookie first-party. Safari blocks cookies set by a
     // cross-site API when the PWA is installed or using strict tracking rules.
     return '/api/account';
