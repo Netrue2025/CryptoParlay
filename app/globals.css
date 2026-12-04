@@ -1508,3 +1508,57 @@ body{background:#F8FAFC;color:#1A202C}
 .landing-site[data-theme="light"] .risk-note>span{background:#FCE1DF!important;color:#C74743!important}
 .landing-site[data-theme="light"] .eyebrow{color:#168A75!important}
 .landing-site[data-theme="dark"] .landing-hero-title span,.landing-site[data-theme="dark"] .landing-hero-title em{color:#70DCC0!important}
+
+
+/* Landing refinements: teal/navy controls and a full-width, compact phone viewport. */
+.landing-site[data-theme="light"] .landing-header-cta,.landing-site[data-theme="light"] .install-panel-cta,.landing-site[data-theme="light"] .landing-install-button,.landing-site[data-theme="light"] .level-link{
+  border:1px solid #176F69!important;background:linear-gradient(135deg,#245B77 0%,#167B79 58%,#168A75 100%)!important;color:#FFFFFF!important;box-shadow:0 8px 20px #173B5D2B!important
+}
+.landing-site[data-theme="light"] .landing-header-cta svg,.landing-site[data-theme="light"] .install-panel-cta svg,.landing-site[data-theme="light"] .landing-install-button svg,.landing-site[data-theme="light"] .level-link svg{color:#FFFFFF!important;stroke:#FFFFFF!important}
+.landing-site[data-theme="light"] .landing-header-cta:hover,.landing-site[data-theme="light"] .install-panel-cta:hover,.landing-site[data-theme="light"] .landing-install-button:hover,.landing-site[data-theme="light"] .level-link:hover{background:linear-gradient(135deg,#173B5D,#126E6C)!important;color:#FFFFFF!important}
+.landing-site[data-theme="light"] .landing-hero{background:radial-gradient(ellipse at 0% 10%,#A7B5CC48 0,transparent 35%),radial-gradient(ellipse at 100% 22%,#52C8A51C 0,transparent 32%),linear-gradient(135deg,#E9EEF2 0%,#F2F5F7 50%,#E1E7EC 100%)!important}
+.landing-site[data-theme="light"] .features-section,.landing-site[data-theme="light"] .how-section,.landing-site[data-theme="light"] .risk-section{background:linear-gradient(135deg,#E9EEF2,#E3E9EE)!important}
+.landing-site[data-theme="light"] .trust-strip,.landing-site[data-theme="light"] .levels-section,.landing-site[data-theme="light"] .faq-section,.landing-site[data-theme="light"] .landing-footer{background:linear-gradient(135deg,#DDE5EB,#E8EDF1)!important}
+.landing-site[data-theme="light"] .level-card-featured{border-color:#63BFAE!important;background:linear-gradient(145deg,#E2F3EF 0%,#FFFFFFE8 78%)!important;box-shadow:0 14px 34px #173B5D14!important}
+.landing-site[data-theme="light"] .level-badge,.landing-site[data-theme="light"] .level-featured-label{background:#DDF3EC!important;color:#176B62!important}
+.landing-site[data-theme="light"] .landing-hero-title em,.landing-site[data-theme="light"] .hero-bottom-line>span svg,.landing-site[data-theme="light"] .step-number{color:#247D77!important}
+.landing-site[data-theme="light"] .faq-item{border-color:#C8D2DC!important;background:linear-gradient(145deg,#FFFFFFE8,#EDF2F5D9)!important;box-shadow:0 8px 22px #173B5D0D,inset 0 1px #FFFFFFE6!important}
+.landing-site[data-theme="light"] .faq-item-open{border-color:#72C8B6!important;background:linear-gradient(145deg,#F7FCFA,#E4F2EE)!important}
+.landing-site[data-theme="light"] .faq-question{color:#173B5D!important}
+.landing-site[data-theme="light"] .faq-question svg{color:#188877!important}
+.landing-site[data-theme="light"] .faq-answer{color:#526A7E!important}
+.landing-site[data-theme="light"] .iphone-screen{left:5.35%!important;top:3.05%!important;width:89.3%!important;height:94.1%!important;border-radius:10.6%!important;object-fit:fill!important}
+.landing-site[data-theme="light"] .iphone-mockup{width:min(58%,286px)!important;transform:translateY(-20px) rotate(2deg)!important}
+.landing-site[data-theme="light"] .iphone-mockup:hover{transform:translateY(-28px) rotate(0deg)!important}
+.landing-site .hero-visual{overflow:visible;min-height:600px}
+.landing-site .hero-pair-card{position:absolute;z-index:5;display:flex;align-items:center;gap:9px;width:164px;min-height:62px;padding:10px 11px;border:1px solid #FFFFFFD9!important;border-radius:17px!important;background:linear-gradient(145deg,#FFFFFFF2,#F1F5F8E8)!important;color:#173B5D!important;box-shadow:0 12px 30px #173B5D24,inset 0 1px #FFFFFF!important;backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);animation:pair-card-arrive 4.2s ease-in-out infinite;transition:top .85s ease,left .85s ease,right .85s ease,bottom .85s ease}
+.landing-site .hero-pair-card[data-slot="0"]{top:15%;left:0;right:auto;bottom:auto}
+.landing-site .hero-pair-card[data-slot="1"]{top:34%;right:-1%;left:auto;bottom:auto}
+.landing-site .hero-pair-card[data-slot="2"]{bottom:20%;left:-1%;right:auto;top:auto}
+.landing-site .hero-pair-card[data-slot="3"]{bottom:5%;right:0;left:auto;top:auto}
+.landing-site .hero-pair-card.ethereum{animation-delay:-1.1s}
+.landing-site .hero-pair-card.solana{animation-delay:-2.2s}
+.landing-site .hero-pair-card.tron{animation-delay:-3.1s}
+.landing-site .hero-pair-icon{flex:0 0 34px;display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:linear-gradient(145deg,#DCE9F2,#C9D8E3);color:#173B5D;font-weight:800;font-size:15px}
+.landing-site .hero-pair-icon img{width:23px;height:23px;object-fit:contain}
+.landing-site .hero-pair-card.bitcoin .hero-pair-icon{background:linear-gradient(145deg,#FFE8B7,#F4B323);color:#68480E}
+.landing-site .hero-pair-card.ethereum .hero-pair-icon{background:linear-gradient(145deg,#E0E8F3,#B5C6D9);color:#435A7A}
+.landing-site .hero-pair-card.solana .hero-pair-icon{background:linear-gradient(145deg,#DDF5EE,#9FE0CE);color:#14715E}
+.landing-site .hero-pair-card.tron .hero-pair-icon{background:linear-gradient(145deg,#FBE1E0,#F0B7B4);color:#A33E3B}
+.landing-site .hero-pair-copy{display:grid;gap:5px;min-width:0;flex:1}
+.landing-site .hero-pair-copy small{color:#526A7E;font-size:10px;font-weight:750;letter-spacing:.035em;white-space:nowrap}
+.landing-site .hero-pair-copy strong{font-size:14px;font-weight:800;white-space:nowrap}
+.landing-site .hero-pair-copy strong.positive{color:#168A68}
+.landing-site .hero-pair-copy strong.negative{color:#D94F4A}
+.landing-site .hero-pair-copy i{font-size:9px;font-style:normal;font-weight:650;color:#7C8D9B}
+.landing-site .hero-pair-card>svg{flex:0 0 auto;color:#168A68}
+.landing-site .hero-pair-card:has(.negative)+svg{color:#D94F4A}
+@keyframes pair-card-arrive{0%,100%{opacity:.91;transform:translateY(0) scale(.98)}45%{opacity:1;transform:translateY(-7px) scale(1)}70%{opacity:1;transform:translateY(-3px) scale(1.015)}}
+@media(max-width:940px){.landing-site .hero-visual{min-height:570px}.landing-site[data-theme="light"] .iphone-mockup{width:min(60%,280px)!important}}
+@media(max-width:700px){.landing-site .hero-visual{min-height:580px}.landing-site[data-theme="light"] .iphone-mockup{width:min(72%,266px)!important}.landing-site .hero-pair-card{width:150px;min-height:56px;padding:8px 9px}.landing-site .hero-pair-card[data-slot="0"]{top:11%;left:0}.landing-site .hero-pair-card[data-slot="1"]{top:34%;right:0}.landing-site .hero-pair-card[data-slot="2"]{bottom:19%;left:0}.landing-site .hero-pair-card[data-slot="3"]{bottom:4%;right:0}}
+@media(max-width:420px){.landing-site .hero-visual{min-height:555px}.landing-site[data-theme="light"] .iphone-mockup{width:min(72%,250px)!important}.landing-site .hero-pair-card{width:142px;min-height:53px}.landing-site .hero-pair-icon{flex-basis:30px;width:30px;height:30px}}
+@media(prefers-reduced-motion:reduce){.landing-site .hero-pair-card{animation:none!important;transition:none!important}}
+
+.landing-site[data-theme="dark"] .landing-header-cta,.landing-site[data-theme="dark"] .install-panel-cta,.landing-site[data-theme="dark"] .landing-install-button,.landing-site[data-theme="dark"] .level-link{border:1px solid #52C8A577!important;background:linear-gradient(135deg,#245B77,#167B79 62%,#168A75)!important;color:#FFFFFF!important}
+.landing-site[data-theme="dark"] .landing-header-cta svg,.landing-site[data-theme="dark"] .install-panel-cta svg,.landing-site[data-theme="dark"] .landing-install-button svg,.landing-site[data-theme="dark"] .level-link svg{color:#FFFFFF!important;stroke:#FFFFFF!important}
+.landing-site[data-theme="dark"] .landing-header-cta:hover,.landing-site[data-theme="dark"] .install-panel-cta:hover,.landing-site[data-theme="dark"] .landing-install-button:hover,.landing-site[data-theme="dark"] .level-link:hover{background:linear-gradient(135deg,#173B5D,#126E6C)!important}

@@ -5,7 +5,7 @@ import { useState } from "react";
 
 const items = [
   ["How do deposits work?", "After creating an account, you receive your personal wallet details. Track deposit confirmations and credits in your transaction history."],
-  ["How long do withdrawals take?", "The expected processing window is 1–24 hours. You can follow your request status in the app."],
+  ["How long do withdrawals take?", "The expected processing window is 1 to 24 hours. You can follow your request status in the app."],
   ["Can I stop copying a signal?", "Yes. Pause, resume, or stop a copied signal, and choose an allocation for each one."],
   ["How do referrals work?", "The referral network goes three tiers deep. Your referral earnings are tracked separately from your main wallet."],
   ["What are the membership levels?", "The three levels are Basic, Plus, and Premium. Your account shows your current level and its available benefits."],
