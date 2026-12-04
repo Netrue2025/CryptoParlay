@@ -1397,3 +1397,19 @@ body{background:#F8FAFC;color:#1A202C}
 .welcome-intro .intro-bottom{margin-top:15px}
 @media(max-width:600px){.welcome-intro .welcome-shell{padding:17px 21px max(18px,env(safe-area-inset-bottom))}.welcome-intro .intro-progress{margin-top:22px}.welcome-intro .intro-stage{gap:12px;padding-top:17px}.welcome-intro .setup-visual{height:clamp(225px,34vh,285px);border-radius:20px}.welcome-intro .intro-copy h1{font-size:clamp(31px,8vw,37px)}.welcome-intro .intro-bottom{margin-top:12px}}
 @media(max-height:720px){.welcome-intro .intro-progress{margin-top:17px}.welcome-intro .intro-stage{padding-top:12px}.welcome-intro .setup-visual{height:clamp(205px,31vh,255px)}.welcome-intro .intro-bottom{margin-top:9px}}
+
+/* Deeper amber and slate marble for the dashboard backdrop. */
+.dash-app:before{
+  background:
+    radial-gradient(ellipse at 2% 2%,#C77D28B8 0,transparent 37%),
+    radial-gradient(ellipse at 1% 88%,#D8953C55 0,transparent 34%),
+    radial-gradient(ellipse at 100% 3%,#8995A4A8 0,transparent 40%),
+    radial-gradient(ellipse at 82% 100%,#7885968C 0,transparent 44%),
+    linear-gradient(118deg,#D9953D 0%,#E6B568 35%,#C7CDD4 67%,#9EA9B8 100%)!important;
+}
+.dash-app:after{
+  background:linear-gradient(135deg,#D9953D36 0%,transparent 38%,#8793A333 100%)!important;
+}
+@media(max-width:800px){
+  .dash-app:before{background-image:url('/dashboard-softlight-marble.svg')!important;background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important}
+}
