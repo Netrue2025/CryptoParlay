@@ -1413,3 +1413,37 @@ body{background:#F8FAFC;color:#1A202C}
 @media(max-width:800px){
   .dash-app:before{background-image:url('/dashboard-softlight-marble.svg')!important;background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important}
 }
+
+/* Navy, mint, gold, orange and red accents on the slate dashboard surfaces. */
+.dash-app .dash-mobile-balance,.dash-app .dash-panel,.dash-app .dash-mobile-activity,.dash-app .dash-mobile-balance-summary,.dash-app .dash-trading-info,.dash-app .dash-card,.dash-app .dash-section-card{
+  border-color:#FFFFFFC9!important;
+  box-shadow:0 10px 26px #17324B14,inset 0 1px #FFFFFFD9!important;
+}
+.dash-app .dash-mobile-balance{background:linear-gradient(125deg,#FFFFFFE8 0%,#F2F5F8DB 53%,#DCE5EEDB 100%)!important}
+.dash-app .dash-trading-info{background:linear-gradient(112deg,#173B5DEB 0%,#205678E8 100%)!important;border-color:#74CDBA66!important;color:#F8FAFC!important;box-shadow:0 10px 24px #12324A30,inset 0 1px #FFFFFF24!important}
+.dash-app .dash-trading-info .dash-trading-info-copy>span,.dash-app .dash-trading-info .dash-trading-info-copy>small{color:#C7D7E3!important}
+.dash-app .dash-trading-info .dash-trading-info-copy>strong{color:#FFFFFF!important}
+.dash-app .dash-trading-info-icon{background:linear-gradient(145deg,#70D8BC,#36B894)!important;color:#103A50!important;border-color:#B8F0DF!important}
+.dash-app .dash-trading-info-status.live,.dash-app .dash-trading-info-status.upcoming{color:#7DE0C1!important}
+.dash-app .dash-mobile-quick-actions>a>span,.dash-app .dash-mobile-quick-actions>button>span{background:linear-gradient(145deg,#FFFDF8,#EEF2F5)!important;color:#173B5D!important}
+.dash-app .dash-mobile-quick-actions>a:first-child>span{background:linear-gradient(145deg,#FFE6AE,#F4B323)!important;color:#67450B!important}
+.dash-app .dash-mobile-quick-actions>a:nth-child(2)>span{background:linear-gradient(145deg,#D6E7F4,#9DB8CE)!important;color:#173B5D!important}
+.dash-app .dash-mobile-quick-actions>a:nth-child(3)>span{background:linear-gradient(145deg,#FFE9B7,#F2AA45)!important;color:#6B4511!important}
+.dash-app .dash-mobile-quick-actions>button>span{background:linear-gradient(145deg,#DFF5EE,#A9E4D3)!important;color:#176A59!important}
+.dash-app .dash-mobile-summary-icon{background:linear-gradient(145deg,#DDF7EF,#73D7B8)!important;color:#126D57!important}
+.dash-app .dash-mobile-balance-summary:nth-child(2) .dash-mobile-summary-icon{background:linear-gradient(145deg,#FFE9C8,#F3A65A)!important;color:#8A4D16!important}
+.dash-app .dash-mobile-balance-summary strong,.dash-app .dash-mobile-summary-action{color:#173B5D!important}
+.dash-app .dash-mobile-activity>div:first-child>a{color:#176D8A!important}
+.dash-app .dash-mobile-activity-row{border-top-color:#9BAABA45!important}
+.dash-app .dash-mobile-activity-icon.in{background:linear-gradient(145deg,#8BE5C5,#26B88C)!important;color:#075D48!important}
+.dash-app .dash-mobile-activity-icon.out{background:linear-gradient(145deg,#FFD9D6,#EF716B)!important;color:#8B2828!important}
+.dash-app .dash-mobile-activity-icon.trade{background:linear-gradient(145deg,#D9E9F7,#8EB2D0)!important;color:#173B5D!important}
+.dash-app .dash-mobile-activity-icon.referral{background:linear-gradient(145deg,#FFE6B0,#F1AA46)!important;color:#75490E!important}
+.dash-app .dash-mobile-activity-row>strong.in,.dash-app .dash-mobile-activity-row>strong.deposit{color:#07845E!important}
+.dash-app .dash-mobile-activity-row>strong.out{color:#D94343!important}
+.dash-app .dash-demo-trade-value>b{color:#07845E!important}
+.dash-app .dash-bottom-nav a.active,.dash-app .dash-nav-link.active,.dash-app .dash-mobile-sidebar .dash-nav-link.active{background:linear-gradient(135deg,#173B5D 0%,#245B77 100%)!important;color:#FFFFFF!important;box-shadow:0 6px 16px #173B5D35,inset 0 1px #FFFFFF2B!important}
+.dash-app .dash-bottom-nav a.active svg,.dash-app .dash-nav-link.active svg,.dash-app .dash-mobile-sidebar .dash-nav-link.active svg{color:#78DCC0!important}
+.dash-app .dash-nav-link:hover,.dash-app .dash-mobile-sidebar .dash-nav-link:hover{background:#DCE8EF99!important;color:#173B5D!important}
+.dash-app .dash-page-heading .dash-preview-tag,.dash-app .dash-level-list>span.current,.dash-app .dash-level-badge.current{color:#77520D!important;border-color:#F4B32380!important;background:linear-gradient(135deg,#FFF1CC,#F8D98A)!important}
+.dash-app button:focus-visible,.dash-app a:focus-visible{outline-color:#57C6A5!important}
