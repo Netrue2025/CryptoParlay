@@ -1,38 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1169 2593">
   <defs>
+    <style><![CDATA[
+      .live-chart-trace{stroke-dasharray:210 1700;stroke-dashoffset:0;animation:chart-sweep 3.4s linear infinite}
+      .live-pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-in-out infinite}
+      @keyframes chart-sweep{to{stroke-dashoffset:-1910}}
+      @keyframes pulse{0%,100%{opacity:.45;transform:scale(.82)}50%{opacity:1;transform:scale(1.15)}}
+      @media(prefers-reduced-motion:reduce){.live-chart-trace,.live-pulse{animation:none}}
+    ]]></style>
     <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F8FAFC"/><stop offset="1" stop-color="#F1F5F9"/></linearGradient>
-    <linearGradient id="chart" x1="165" y1="1340" x2="1000" y2="840" gradientUnits="userSpaceOnUse"><stop stop-color="#7789A5"/><stop offset="1" stop-color="#A7B5CC"/></linearGradient>
+    <linearGradient id="chart" x1="165" y1="1340" x2="1000" y2="840" gradientUnits="userSpaceOnUse"><stop stop-color="#173B5D"/><stop offset=".56" stop-color="#258B84"/><stop offset="1" stop-color="#52C8A5"/></linearGradient>
     <clipPath id="clip"><rect width="1169" height="2593" rx="140"/></clipPath>
   </defs>
   <g clip-path="url(#clip)" font-family="Arial,Helvetica,sans-serif">
     <rect width="1169" height="2593" fill="url(#screen)"/>
     <circle cx="1020" cy="360" r="270" fill="#A7B5CC" opacity=".035"/>
-    <text x="92" y="250" fill="#1A202C" font-size="48" font-weight="700">CryptoParlay</text>
+    <text x="92" y="250" fill="#173B5D" font-size="48" font-weight="700">Crypto<tspan fill="#D99F00">Parlay</tspan></text>
     <circle cx="1035" cy="230" r="44" fill="#eeeae0"/><circle cx="1035" cy="230" r="13" fill="#A7B5CC"/>
     <text x="92" y="415" fill="#6B7280" font-size="29" letter-spacing="3">TOTAL PORTFOLIO</text>
     <text x="88" y="510" fill="#1A202C" font-size="78" font-weight="700">$24,680.42</text>
     <rect x="92" y="550" width="245" height="66" rx="33" fill="#A7B5CC" opacity=".12"/>
-    <text x="122" y="593" fill="#A7B5CC" font-size="30" font-weight="700">+8.42% today</text>
+    <text x="122" y="593" fill="#168A68" font-size="30" font-weight="700">+8.42% today</text>
     <rect x="64" y="682" width="1041" height="744" rx="42" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="3"/>
     <text x="110" y="770" fill="#1A202C" font-size="32" font-weight="700">Market overview</text>
     <text x="110" y="837" fill="#6B7280" font-size="25">BTC / USD</text>
     <text x="876" y="837" fill="#00A86B" font-size="25" font-weight="700">+4.8%</text>
-    <path d="M115 1250 220 1188 300 1211 400 1110 475 1141 555 1051 635 1084 721 973 797 1000 875 910 950 944 1050 855" fill="none" stroke="url(#chart)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M115 1250 220 1188 300 1211 400 1110 475 1141 555 1051 635 1084 721 973 797 1000 875 910 950 944 1050 855V1320H115Z" fill="#A7B5CC" opacity=".08"/>
+    <path id="market-line" d="M115 1250 220 1188 300 1211 400 1110 475 1141 555 1051 635 1084 721 973 797 1000 875 910 950 944 1050 855" fill="none" stroke="url(#chart)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M115 1250 220 1188 300 1211 400 1110 475 1141 555 1051 635 1084 721 973 797 1000 875 910 950 944 1050 855" fill="none" stroke="#55D3AE" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".9" class="live-chart-trace"/><circle r="18" fill="#55D3AE" opacity=".2" class="live-pulse"><animateMotion dur="5s" repeatCount="indefinite" path="M115 1250 220 1188 300 1211 400 1110 475 1141 555 1051 635 1084 721 973 797 1000 875 910 950 944 1050 855"/></circle><circle r="8" fill="#25A983"><animateMotion dur="5s" repeatCount="indefinite" path="M115 1250 220 1188 300 1211 400 1110 475 1141 555 1051 635 1084 721 973 797 1000 875 910 950 944 1050 855"/></circle>
+    <path d="M115 1250 220 1188 300 1211 400 1110 475 1141 555 1051 635 1084 721 973 797 1000 875 910 950 944 1050 855V1320H115Z" fill="#52C8A5" opacity=".12"/>
     <path d="M115 995H1055M115 1090H1055M115 1185H1055M115 1280H1055" stroke="#E5E7EB" stroke-opacity=".21" stroke-width="2"/>
-    <text x="112" y="1375" fill="#6B7280" font-size="23">1H</text><text x="326" y="1375" fill="#6B7280" font-size="23">24H</text><text x="557" y="1375" fill="#A7B5CC" font-size="23" font-weight="700">7D</text><text x="789" y="1375" fill="#6B7280" font-size="23">30D</text><text x="991" y="1375" fill="#6B7280" font-size="23">1Y</text>
+    <text x="112" y="1375" fill="#6B7280" font-size="23">1H</text><text x="326" y="1375" fill="#6B7280" font-size="23">24H</text><text x="557" y="1375" fill="#173B5D" font-size="23" font-weight="700">7D</text><text x="789" y="1375" fill="#6B7280" font-size="23">30D</text><text x="991" y="1375" fill="#6B7280" font-size="23">1Y</text>
     <text x="94" y="1532" fill="#1A202C" font-size="36" font-weight="700">Active signals</text>
     <text x="936" y="1532" fill="#6B7280" font-size="26">View all</text>
     <rect x="64" y="1590" width="1041" height="175" rx="35" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="3"/>
     <circle cx="155" cy="1677" r="49" fill="#fff0d9" opacity=".18"/><text x="133" y="1691" fill="#c78320" font-size="42" font-weight="700">B</text>
-    <text x="238" y="1665" fill="#1A202C" font-size="31" font-weight="700">BTC / USDT</text><text x="238" y="1715" fill="#6B7280" font-size="25">Momentum strategy</text><text x="922" y="1685" fill="#A7B5CC" font-size="29" font-weight="700">+4.8%</text>
+    <text x="238" y="1665" fill="#1A202C" font-size="31" font-weight="700">BTC / USDT</text><text x="238" y="1715" fill="#6B7280" font-size="25">Momentum strategy</text><text x="922" y="1685" fill="#168A68" font-size="29" font-weight="700">+4.8%</text>
     <rect x="64" y="1792" width="1041" height="175" rx="35" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="3"/>
     <circle cx="155" cy="1879" r="49" fill="#e9e8f5" opacity=".18"/><text x="132" y="1893" fill="#7776a9" font-size="42" font-weight="700">E</text>
-    <text x="238" y="1867" fill="#1A202C" font-size="31" font-weight="700">ETH / USDT</text><text x="238" y="1917" fill="#6B7280" font-size="25">Trend-follow strategy</text><text x="922" y="1887" fill="#A7B5CC" font-size="29" font-weight="700">+2.3%</text>
+    <text x="238" y="1867" fill="#1A202C" font-size="31" font-weight="700">ETH / USDT</text><text x="238" y="1917" fill="#6B7280" font-size="25">Trend-follow strategy</text><text x="922" y="1887" fill="#168A68" font-size="29" font-weight="700">+2.3%</text>
     <path d="M64 2073H1105" stroke="#E5E7EB" stroke-width="3"/>
     <g fill="#6B7280" font-size="22" text-anchor="middle"><text x="155" y="2173">Home</text><text x="442" y="2173">Markets</text><text x="734" y="2173">Signals</text><text x="1020" y="2173">Wallet</text></g>
     <g fill="none" stroke="#6B7280" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M132 2115h46v36h-46zM420 2120l22-18 22 18v30h-44zM711 2148v-18l23-23 23 23v18M998 2137a21 21 0 1 1 43 0v19h-43z"/></g>
-    <circle cx="734" cy="2110" r="56" fill="#A7B5CC" opacity=".12"/><path d="M711 2148v-18l23-23 23 23v18" stroke="#A7B5CC" stroke-width="7" fill="none"/>
+    <circle cx="734" cy="2110" r="56" fill="#DCEFE9"/><path d="M711 2148v-18l23-23 23 23v18" stroke="#173B5D" stroke-width="7" fill="none"/>
   </g>
 </svg>
 
