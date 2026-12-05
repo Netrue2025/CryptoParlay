@@ -1660,3 +1660,67 @@ body{background:#F8FAFC;color:#1A202C}
 .landing-site[data-theme="dark"] .faq-answer{padding:0 18px 19px!important;color:#C2D0DA!important}
 .landing-site .iphone-screen{left:4.8%!important;top:2.9%!important;width:90.4%!important;height:94.2%!important;border-radius:10.8%!important;object-fit:fill!important}
 @media(max-width:700px){.landing-site[data-theme="light"] .faq-section{padding:66px 0!important}.landing-site[data-theme="light"] .faq-container,.landing-site[data-theme="dark"] .faq-container{gap:22px!important;padding:19px!important;border-radius:23px}.landing-site[data-theme="light"] .faq-container .section-heading{position:static}.landing-site[data-theme="light"] .faq-question{min-height:62px!important;padding:14px!important}.landing-site[data-theme="light"] .faq-answer{padding:0 14px 16px!important}}
+
+/* Premium texture for the landing hero, kept subtle so the phone and copy stay clear. */
+.landing-site[data-theme="light"] .landing-hero{
+  background-image:
+    radial-gradient(ellipse at 14% 12%,#FFFFFFA8 0,transparent 30%),
+    radial-gradient(ellipse at 84% 78%,#A7B5CC2E 0,transparent 36%),
+    repeating-linear-gradient(132deg,transparent 0 78px,#FFFFFF24 79px,#173B5D08 80px,transparent 82px 156px),
+    linear-gradient(135deg,#E9EEF2 0%,#F2F5F7 50%,#E1E7EC 100%)!important;
+}
+.landing-site[data-theme="light"] .landing-hero:before{opacity:.72!important}
+
+/* Dashboard refinements: soft slate navigation, quiet champagne accents, clear session copy. */
+.dash-app .dash-sidebar-greeting{
+  margin:0;padding:5px 10px 18px;border-bottom:1px solid #FFFFFFB8;color:#64748B;
+  font-size:13px;font-weight:550;line-height:1.45;letter-spacing:-.01em
+}
+.dash-app .dash-sidebar-greeting strong{color:#334155;font-size:16px;font-weight:700;overflow-wrap:anywhere}
+.dash-app .dash-sidebar-greeting span{font-size:15px}
+.dash-app .dash-mobile-greeting{min-height:48px}
+.dash-app .dash-welcome-greeting{margin:0;color:#64748B;font-size:13px;font-weight:550;letter-spacing:-.015em}
+.dash-app .dash-welcome-greeting strong{color:#334155;font-weight:700}
+.dash-app .dash-welcome-greeting span{margin-left:2px}
+.dash-app .dash-mobile-sidebar-head{align-items:flex-start}
+.dash-app .dash-mobile-sidebar-head .dash-sidebar-greeting{padding:4px 0 14px;border:0}
+.dash-app .dash-mobile-balance>strong,.dash-app .dash-balance-card>strong,.dash-app .dash-large-value{
+  color:#334155!important;font-family:var(--font-inter),Inter,system-ui,sans-serif!important;
+  font-size:clamp(29px,3vw,34px)!important;font-weight:700!important;letter-spacing:-.045em!important;
+  font-variant-numeric:tabular-nums;line-height:1.12
+}
+.dash-app .dash-mobile-balance>strong{font-size:clamp(30px,8vw,35px)!important}
+.dash-app .dash-nav-link{color:#64748B!important}
+.dash-app .dash-nav-link:hover,.dash-app .dash-mobile-sidebar .dash-nav-link:hover{background:#E9EEF2D9!important;color:#334155!important}
+.dash-app .dash-bottom-nav a.active,.dash-app .dash-nav-link.active,.dash-app .dash-mobile-sidebar .dash-nav-link.active{
+  background:linear-gradient(135deg,#E8EDF2F2,#DCE4EBD9)!important;color:#334155!important;
+  border:1px solid #FFFFFFD9;box-shadow:0 4px 12px #33415512,inset 0 1px #FFFFFF!important
+}
+.dash-app .dash-bottom-nav a.active svg,.dash-app .dash-nav-link.active svg,.dash-app .dash-mobile-sidebar .dash-nav-link.active svg{color:#61758A!important}
+.dash-app .dash-mobile-quick-actions>a,.dash-app .dash-mobile-quick-actions>button{background:#F1F4F6D9!important;color:#475569!important;border-color:#FFFFFFE0!important}
+.dash-app .dash-mobile-quick-actions>a>span,.dash-app .dash-mobile-quick-actions>button>span,
+.dash-app .dash-mobile-quick-actions>a:first-child>span,.dash-app .dash-mobile-quick-actions>a:nth-child(2)>span,
+.dash-app .dash-mobile-quick-actions>a:nth-child(3)>span{
+  background:linear-gradient(145deg,#F4F2E9,#E8E9E4)!important;color:#526477!important;border:1px solid #FFFFFFE8
+}
+.dash-app .dash-mobile-quick-actions>a:first-child>span{background:linear-gradient(145deg,#F8F0D9,#EFE2B9)!important;color:#806B38!important}
+.dash-app .dash-mobile-quick-actions>a:nth-child(3)>span{background:linear-gradient(145deg,#F7F0DF,#EEE4C8)!important;color:#806B38!important}
+.dash-app .dash-mobile-summary-icon,.dash-app .dash-mobile-balance-summary:nth-child(2) .dash-mobile-summary-icon{background:linear-gradient(145deg,#E8EEF1,#DCE5E9)!important;color:#607789!important}
+.dash-app .dash-trading-info{
+  background:linear-gradient(120deg,#F0F3F5E8 0%,#E4E9EDE8 58%,#DCE4EAE8 100%)!important;
+  border:1px solid #FFFFFFE8!important;color:#334155!important;
+  box-shadow:0 10px 24px #33415512,inset 0 1px #FFFFFF!important
+}
+.dash-app .dash-trading-info .dash-trading-info-copy>span{color:#64748B!important;font-weight:700!important}
+.dash-app .dash-trading-info .dash-trading-info-copy>strong{color:#334155!important;font-weight:700!important}
+.dash-app .dash-trading-info .dash-trading-info-copy>small{color:#526477!important}
+.dash-app .dash-trading-info-icon{background:linear-gradient(145deg,#F7F1DD,#EDE4C7)!important;color:#7B6B43!important;border-color:#FFFFFF!important}
+.dash-app .dash-trading-info-status.live,.dash-app .dash-trading-info-status.upcoming{color:#477765!important}
+.dash-app .dash-mobile-balance-head,.dash-app .dash-mobile-activity h2{color:#334155!important}
+.dash-app .dash-mobile-balance-chart .line{stroke:#D4AC4A!important}
+.dash-app .dash-mobile-balance-actions a{background:linear-gradient(135deg,#F5EAC8,#E9D89E)!important;color:#554A30!important}
+.dash-app .dash-mobile-balance-actions a+a{background:#E8EDF1!important;color:#526477!important}
+.dash-app .dash-balance-actions>a,.dash-app .dash-copy-button,.dash-app .dash-deposit-submit:not(:disabled),.dash-app .dash-modal-primary{background:linear-gradient(135deg,#F4E9C8,#E9D99F)!important;color:#554A30!important}
+.dash-app .dash-balance-actions>a:hover,.dash-app .dash-copy-button:hover,.dash-app .dash-deposit-submit:not(:disabled):hover,.dash-app .dash-modal-primary:hover{background:linear-gradient(135deg,#EFE0B3,#E2CE86)!important}
+.dash-app .dash-page-heading .dash-preview-tag,.dash-app .dash-level-list>span.current,.dash-app .dash-level-badge.current{color:#74613A!important;border-color:#E4D39C!important;background:linear-gradient(135deg,#F7F1DF,#ECE2C2)!important}
+@media(max-width:800px){.dash-app .dash-sidebar-greeting{display:none}}
