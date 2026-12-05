@@ -72,8 +72,8 @@ export function Hero() {
           const change = changes[index];
           const positive = change === null || change >= 0;
           return <div className={`hero-float-card hero-pair-card ${pair.tone}`} data-slot={slots[index]} key={pair.instrument}>
-            <span className="hero-pair-icon">{pair.image ? <img src={pair.image} alt="" /> : pair.symbol}</span>
-            <span className="hero-pair-copy"><small>{pair.label}</small><strong className={positive ? "positive" : "negative"}>{change === null ? "—" : `${change >= 0 ? "+" : ""}${change.toFixed(2)}%`} <i>24h</i></strong></span>
+            <span className="hero-pair-icon">{pair.tone === "solana" ? <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="solana-mark" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#52C8A5"/><stop offset="1" stopColor="#6559D6"/></linearGradient></defs><path fill="url(#solana-mark)" d="M6.1 4.4h13.1l-2.8 2.9H3.3l2.8-2.9Zm-2.8 6.1h13.1l2.8 2.9H6.1l-2.8-2.9Zm2.8 6.1h13.1l-2.8 2.9H3.3l2.8-2.9Z"/></svg> : pair.image ? <img src={pair.image} alt="" /> : pair.symbol}</span>
+            <span className="hero-pair-copy"><small>{pair.label}</small><strong className={positive ? "positive" : "negative"}>{change === null ? "--" : `${change >= 0 ? "+" : ""}${change.toFixed(2)}%`} <i>24h</i></strong></span>
             {positive ? <ArrowUpRight size={17} /> : <ArrowDownRight size={17} />}
           </div>;
         })}
