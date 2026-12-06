@@ -1,5 +1,3 @@
-import { AppPreloader } from "../components/AppPreloader";
-
 export default function Loading() {
-  return <AppPreloader />;
+  return <div className="route-loading-surface" aria-hidden="true" />;
 }

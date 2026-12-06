@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { PointerEvent, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { markAppSetupComplete } from "../lib/referral-install";
@@ -27,6 +27,7 @@ const slides = [
 export function WelcomeCarousel() {
   const router = useRouter();
   const [active, setActive] = useState(0);
+  const swipeStart = useRef<number | null>(null);
   const slide = slides[active];
   const finish = (destination: "/sign-up" | "/sign-in") => {
     markAppSetupComplete();
@@ -41,7 +42,14 @@ export function WelcomeCarousel() {
         <div className="intro-progress-label"><span>APP TOUR</span><b>{String(active + 1).padStart(2, "0")} <i>/ {String(slides.length).padStart(2, "0")}</i></b></div>
         <div className="intro-progress-bars">{slides.map((item, index) => <span key={item.eyebrow} className={index <= active ? "filled" : ""} />)}</div>
       </div>
-      <section className="intro-stage" key={active} aria-live="polite">
+      <section className="intro-stage" key={active} aria-live="polite" onPointerDown={(event: PointerEvent<HTMLElement>) => { swipeStart.current = event.clientX; }} onPointerUp={(event: PointerEvent<HTMLElement>) => {
+        if (swipeStart.current === null) return;
+        const distance = event.clientX - swipeStart.current;
+        swipeStart.current = null;
+        if (Math.abs(distance) < 55) return;
+        if (distance < 0) setActive((current) => Math.min(slides.length - 1, current + 1));
+        else setActive((current) => Math.max(0, current - 1));
+      }} onPointerCancel={() => { swipeStart.current = null; }}>
         <div className="intro-copy"><span className="intro-eyebrow">{slide.eyebrow}</span><h1>{slide.title}</h1><p>{slide.copy}</p></div>
         <SetupVisual step={active} />
       </section>

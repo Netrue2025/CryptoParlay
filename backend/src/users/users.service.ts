@@ -12,7 +12,7 @@ export class UsersService {
     return includePassword ? query.select('+passwordHash').exec() : query.exec();
   }
   findByEmailById(id: string) { return this.users.findById(id).exec(); }
-  create(data: Pick<User, 'fullName' | 'email' | 'passwordHash'>, referredBy?: User['_id']) {
+  create(data: Pick<User, 'fullName' | 'email' | 'passwordHash'> & Partial<Pick<User, 'loginPasscodeHash'>>, referredBy?: User['_id']) {
     const referralCode = `EV${randomBytes(6).toString('hex').toUpperCase()}`;
     return this.users.create({ ...data, membershipLevel: 'Blue', referralCode, ...(referredBy ? { referredBy } : {}), email: data.email.trim().toLowerCase() });
   }
@@ -37,6 +37,7 @@ export class UsersService {
   listAll() { return this.users.find({}).select('-passwordHash').sort({ createdAt: -1 }).lean().exec(); }
   findByIdWithPassword(id: string) { return this.users.findById(id).select('+passwordHash').exec(); }
   updateProfile(userId: string, updates: { fullName?: string; email?: string }) { return this.users.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).exec(); }
+  setLoginPin(userId: string, loginPasscodeHash: string) { return this.users.updateOne({ _id: userId }, { $set: { loginPasscodeHash, loginPasscodeFailedAttempts: 0, loginPasscodeLockedUntil: null } }).exec(); }
   updateAdminPermissions(userId: string, adminPermissions: string[]) { return this.users.findByIdAndUpdate(userId, { adminPermissions }, { new: true }).exec(); }
   updateAccountControls(userId: string, updates: { isDisabled?: boolean; withdrawalsDisabled?: boolean }) { return this.users.findByIdAndUpdate(userId, updates, { new: true }).exec(); }
   listAdmins() { return this.users.find({ role: 'admin', isSuperAdmin: { $ne: true } }).select('-passwordHash').sort({ createdAt: -1 }).lean().exec(); }

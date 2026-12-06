@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { authRequest } from "../lib/auth-api";
 import { AppPreloader } from "../components/AppPreloader";
 import { AuthSuccess } from "./AuthSuccess";
+import { withdrawalSecurityApi } from "../lib/withdrawal-security-api";
 
 export function EmailVerificationPage() {
   const router = useRouter();
@@ -13,6 +14,11 @@ export function EmailVerificationPage() {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [verified, setVerified] = useState(false);
+  const [quickSetup, setQuickSetup] = useState(false);
+  const [quickMethod, setQuickMethod] = useState<"pin" | "biometric">("pin");
+  const [pin, setPin] = useState("");
+  const [confirmPin, setConfirmPin] = useState("");
+  const [quickBusy, setQuickBusy] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(60);
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
 
@@ -52,8 +58,10 @@ export function EmailVerificationPage() {
     setNotice("");
     try {
       await authRequest("verify-email", { email, code: digits.join("") });
+      localStorage.removeItem("cryptoparley-app-locked");
+      if (localStorage.getItem("cryptoparley-quick-login-email") !== email) localStorage.removeItem("cryptoparley-quick-login-email");
       sessionStorage.removeItem("cryptoparley-pending-email");
-      setVerified(true);
+      setQuickSetup(true);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Unable to verify this code. Please try again.");
     } finally { setBusy(false); }
@@ -73,6 +81,7 @@ export function EmailVerificationPage() {
 
   if (!email) return <main className="verify-page" aria-busy="true" />;
   if (verified) return <AuthSuccess title="Email Verified!" description="Your email has been successfully verified." action="Continue to App" onContinue={() => router.replace("/dashboard")} />;
+  if (quickSetup) return <main className="verify-page"><section className="verify-card auth-biometric-setup"><div className="verify-heading"><h1>Set up quick unlock</h1><p>Choose a private four-digit PIN or your device fingerprint / Face ID for quick return.</p></div><div className="quick-login-choice"><button type="button" className={quickMethod === "pin" ? "selected" : ""} onClick={() => setQuickMethod("pin")}>4-digit PIN</button><button type="button" className={quickMethod === "biometric" ? "selected" : ""} onClick={() => setQuickMethod("biometric")}>Fingerprint / Face ID</button></div>{quickMethod === "pin" ? <div className="auth-form quick-pin-form"><label className="auth-field">Create 4-digit PIN<input type="password" inputMode="numeric" autoComplete="new-password" pattern="[0-9]{4}" maxLength={4} value={pin} onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 4))} /></label><label className="auth-field">Confirm PIN<input type="password" inputMode="numeric" autoComplete="new-password" pattern="[0-9]{4}" maxLength={4} value={confirmPin} onChange={(event) => setConfirmPin(event.target.value.replace(/\D/g, "").slice(0, 4))} /></label><button className="verify-submit" type="button" disabled={quickBusy || pin.length !== 4 || confirmPin.length !== 4} onClick={() => { if (pin !== confirmPin) { setNotice("The PINs do not match."); return; } setQuickBusy(true); setNotice(""); void authRequest("login-pin", { pin }).then(() => { localStorage.setItem("cryptoparley-quick-login-email", email); setQuickSetup(false); setVerified(true); }).catch((error) => setNotice(error instanceof Error ? error.message : "Could not save your PIN.")).finally(() => setQuickBusy(false)); }}>{quickBusy ? "Saving PIN…" : "Save PIN"}</button></div> : <button className="verify-submit" type="button" disabled={quickBusy} onClick={() => { setQuickBusy(true); setNotice(""); void withdrawalSecurityApi.registerPasskey().then(() => { localStorage.setItem("cryptoparley-quick-login-email", email); setQuickSetup(false); setVerified(true); }).catch((error) => setNotice(error instanceof Error ? error.message : "Biometric setup failed.")).finally(() => setQuickBusy(false)); }}>{quickBusy ? "Setting up…" : "Enable fingerprint / Face ID"}</button>}{notice && <p className="verify-notice" role="alert">{notice}</p>}<button className="verify-back" type="button" onClick={() => { setQuickSetup(false); setVerified(true); }}>Skip for now</button></section></main>;
   const complete = digits.every(Boolean);
   return <>{busy && <AppPreloader label="Verifying your email…" />}<main className="verify-page">
     <section className="verify-card" aria-labelledby="verify-title">

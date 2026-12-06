@@ -24,6 +24,7 @@ import { WithdrawalSecurityPrompt } from "./WithdrawalSecurityPrompt";
 import { withdrawalSecurityApi, WithdrawalSecurityStatus } from "../lib/withdrawal-security-api";
 import { siteConfig } from "../config/site";
 import { DEMO_EMAIL, endDemoSession, hasDemoSession } from "../lib/demo-session";
+import { clearAppClosedAt, markAppClosed } from "../lib/referral-install";
 
 const navItems = [
   { id: "overview", label: "Overview", icon: Home },
@@ -407,6 +408,11 @@ export function Dashboard({ initialView = "overview" }: { initialView?: string }
 
   useEffect(() => {
     let active = true;
+    if (window.localStorage.getItem("cryptoparley-app-locked") === "true") {
+      router.replace(window.localStorage.getItem("cryptoparley-quick-login-email") ? "/unlock" : "/sign-in");
+      return () => { active = false; };
+    }
+    clearAppClosedAt();
     if (hasDemoSession()) {
       setIsDemo(true);
       setUserId("local-demo");
@@ -428,6 +434,47 @@ export function Dashboard({ initialView = "overview" }: { initialView?: string }
     }).catch(() => { if (active) router.replace("/sign-in"); });
     return () => { active = false; };
   }, [router]);
+  useEffect(() => {
+    if (!ready || isDemo) return;
+    const lockAfterIdle = 3 * 60_000;
+    let idleTimer = 0;
+    let hiddenAt = 0;
+    let locking = false;
+    const lock = () => {
+      if (locking) return;
+      locking = true;
+      window.localStorage.setItem("cryptoparley-app-locked", "true");
+      void authRequest("signout", {}).catch(() => undefined).finally(() => router.replace(window.localStorage.getItem("cryptoparley-quick-login-email") ? "/unlock" : "/sign-in"));
+    };
+    const resetIdle = () => {
+      window.localStorage.setItem("cryptoparley-app-last-active", String(Date.now()));
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(lock, lockAfterIdle);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        hiddenAt = Date.now();
+        markAppClosed();
+        return;
+      }
+      if (hiddenAt && Date.now() - hiddenAt >= lockAfterIdle) lock();
+      else resetIdle();
+      hiddenAt = 0;
+      clearAppClosedAt();
+    };
+    const onPageHide = () => markAppClosed();
+    const activityEvents: Array<keyof WindowEventMap> = ["pointerdown", "keydown", "touchstart", "scroll"];
+    activityEvents.forEach((event) => window.addEventListener(event, resetIdle, { passive: true }));
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onPageHide);
+    resetIdle();
+    return () => {
+      window.clearTimeout(idleTimer);
+      activityEvents.forEach((event) => window.removeEventListener(event, resetIdle));
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onPageHide);
+    };
+  }, [ready, isDemo, router]);
   useEffect(() => { if (ready && !isDemo) financeRequest<FinanceSummary>("me").then(setFinance).catch(() => undefined); }, [active, ready, isDemo]);
   useEffect(() => {
     const syncView = () => setActive(normalizeView(new URLSearchParams(window.location.search).get("view")));
@@ -435,6 +482,9 @@ export function Dashboard({ initialView = "overview" }: { initialView?: string }
     return () => window.removeEventListener("popstate", syncView);
   }, []);
   async function signOut() {
+    window.localStorage.removeItem("cryptoparley-app-locked");
+    window.localStorage.removeItem("cryptoparley-quick-login-email");
+    clearAppClosedAt();
     if (isDemo) {
       endDemoSession();
       router.replace("/sign-in");

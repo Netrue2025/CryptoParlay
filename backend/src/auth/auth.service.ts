@@ -106,6 +106,33 @@ export class AuthService {
     const session = await this.sessions.create(String(user._id));
     return { user: this.users.safe(user), session };
   }
+  async signinWithPasscode(emailInput: string, passcode: string) {
+    const user = await this.users.findByEmail(emailInput.trim().toLowerCase(), true);
+    if (!user) throw new UnauthorizedException('Invalid email or passcode.');
+    const secured = await this.users.findById(user._id).select('+loginPasscodeHash +loginPasscodeFailedAttempts +loginPasscodeLockedUntil').exec();
+    if (!secured?.loginPasscodeHash) throw new UnauthorizedException('No login passcode is set for this account. Sign in with your password.');
+    if (secured.loginPasscodeLockedUntil && secured.loginPasscodeLockedUntil.getTime() > Date.now()) throw new ForbiddenException('Too many incorrect passcode attempts. Try again in 15 minutes.');
+    const valid = await argon2.verify(secured.loginPasscodeHash, passcode);
+    if (!valid) {
+      await this.users.updateOne({ _id: user._id }, { $inc: { loginPasscodeFailedAttempts: 1 } }).exec();
+      const recent = await this.users.findById(user._id).select('+loginPasscodeFailedAttempts').lean().exec();
+      if ((recent?.loginPasscodeFailedAttempts ?? 0) >= 5) {
+        await this.users.updateOne({ _id: user._id }, { $set: { loginPasscodeLockedUntil: new Date(Date.now() + 15 * 60_000), loginPasscodeFailedAttempts: 0 } }).exec();
+        throw new ForbiddenException('Too many incorrect passcode attempts. Try again in 15 minutes.');
+      }
+      throw new UnauthorizedException('Invalid email or passcode.');
+    }
+    if (user.isDisabled) throw new ForbiddenException('This account is disabled. Contact support.');
+    if (!user.isEmailVerified) throw new ForbiddenException('Verify your email before signing in.');
+    await this.users.updateOne({ _id: user._id }, { $set: { loginPasscodeFailedAttempts: 0, loginPasscodeLockedUntil: null } }).exec();
+    const session = await this.sessions.create(String(user._id));
+    return { user: this.users.safe(user), session };
+  }
+  async setLoginPin(userId: string, pin: string) {
+    const hash = await argon2.hash(pin, { type: argon2.argon2id });
+    await this.users.setLoginPin(userId, hash);
+    return { message: 'Quick login PIN saved.' };
+  }
   async requestPasswordReset(emailInput: string) {
     const generic = { message: 'If an account exists for that email, a reset code will be sent shortly.' };
     const email = emailInput.trim().toLowerCase();

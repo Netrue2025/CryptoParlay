@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { countries } from "../lib/countries";
 import { authRequest } from "../lib/auth-api";
 import { AppPreloader } from "../components/AppPreloader";
-import { clearPendingReferral, getPendingReferral, isStandalonePwa, savePendingReferral } from "../lib/referral-install";
+import { clearAppClosedAt, clearPendingReferral, getPendingReferral, isStandalonePwa, savePendingReferral } from "../lib/referral-install";
 import { DEMO_EMAIL, DEMO_PASSWORD, isDemoCredential, startDemoSession } from "../lib/demo-session";
 
 function PasswordField({ id, label, placeholder, value, onChange, autoComplete }: {
@@ -122,10 +122,16 @@ export function SignInPage() {
       const email = String(formData.get("email") ?? "").trim().toLowerCase();
       if (isDemoCredential(email, password)) {
         if (!startDemoSession()) throw new Error("Demo access could not be saved in this browser. Enable local storage and try again.");
+        localStorage.removeItem("cryptoparley-app-locked");
+        localStorage.removeItem("cryptoparley-quick-login-email");
+        clearAppClosedAt();
         router.push("/dashboard");
         return;
       }
       await authRequest("signin", { email, password });
+      localStorage.removeItem("cryptoparley-app-locked");
+      if (localStorage.getItem("cryptoparley-quick-login-email") !== email) localStorage.removeItem("cryptoparley-quick-login-email");
+      clearAppClosedAt();
       router.push("/dashboard");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Unable to sign in. Please try again.");

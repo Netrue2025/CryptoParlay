@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppLaunchSplash } from "../components/AppLaunchSplash";
-import { hasCompletedAppSetup } from "../lib/referral-install";
+import { clearAppClosedAt, getAppClosedAt, hasCompletedAppSetup } from "../lib/referral-install";
 import { WelcomeCarousel } from "./WelcomeCarousel";
 
 export function AppStartup() {
@@ -11,17 +11,17 @@ export function AppStartup() {
   const [showIntro, setShowIntro] = useState(false);
   useEffect(() => {
     let live = true;
-    const checkEntry = (): string | null => {
-      return hasCompletedAppSetup() ? "/sign-in" : null;
-    };
-    const destination = checkEntry();
-    const showFirstLaunchTour = new Promise<void>((resolve) => window.setTimeout(resolve, destination ? 0 : 4000));
-    void showFirstLaunchTour.then(() => {
+    const timer = window.setTimeout(() => {
       if (!live) return;
-      if (destination) router.replace(destination);
-      else setShowIntro(true);
-    });
-    return () => { live = false; };
+      if (!hasCompletedAppSetup()) { setShowIntro(true); return; }
+      const email = window.localStorage.getItem("cryptoparley-quick-login-email");
+      const closedAt = getAppClosedAt();
+      const shouldQuickUnlock = Boolean(email && closedAt && Date.now() - closedAt >= 3 * 60_000);
+      window.localStorage.setItem("cryptoparley-app-locked", "true");
+      clearAppClosedAt();
+      router.replace(shouldQuickUnlock ? "/unlock" : "/sign-in");
+    }, 4000);
+    return () => { live = false; window.clearTimeout(timer); };
   }, [router]);
   return showIntro ? <WelcomeCarousel /> : <AppLaunchSplash />;
 }

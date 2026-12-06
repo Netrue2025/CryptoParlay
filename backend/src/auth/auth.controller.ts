@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Post, Req, Res, UseGuards } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { EmailCodeDto, EmailDto, ResetPasswordDto, SigninDto, SignupDto } from './auth.dto.js';
+import { EmailCodeDto, EmailDto, PasscodeSigninDto, ResetPasswordDto, SetLoginPinDto, SigninDto, SignupDto } from './auth.dto.js';
 import { AuthService } from './auth.service.js';
 import { OriginGuard } from './origin.guard.js';
 import { SessionGuard } from './session.guard.js';
@@ -32,6 +32,16 @@ export class AuthController {
     const result = await this.auth.signin(body.email, body.password);
     response.cookie(SESSION_COOKIE, result.session.token, { ...cookieOptions(result.session.expiresAt), maxAge: result.session.expiresAt.getTime() - Date.now() });
     return { user: result.user };
+  }
+  @Post('signin-passcode') @UseGuards(OriginGuard)
+  async signinWithPasscode(@Body() body: PasscodeSigninDto, @Res({ passthrough: true }) response: Response) {
+    const result = await this.auth.signinWithPasscode(body.email, body.passcode);
+    response.cookie(SESSION_COOKIE, result.session.token, { ...cookieOptions(result.session.expiresAt), maxAge: result.session.expiresAt.getTime() - Date.now() });
+    return { user: result.user };
+  }
+  @Post('login-pin') @UseGuards(SessionGuard, OriginGuard)
+  setLoginPin(@Req() request: Request & { user?: Parameters<UsersService['safe']>[0] }, @Body() body: SetLoginPinDto) {
+    return this.auth.setLoginPin(String((request.user as any)._id), body.pin);
   }
   @Post('signout') @UseGuards(OriginGuard)
   async signout(@Req() request: Request, @Res({ passthrough: true }) response: Response) {

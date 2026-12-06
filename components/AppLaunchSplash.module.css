@@ -28,6 +28,11 @@
 @media(max-width:480px){.scene{height:270px}.wallet{width:192px}.bitcoin{top:40px}.ethereum{left:12px}.tron{right:12px}}
 @media(prefers-reduced-motion:reduce){.coin,.wallet,.brand,.sparkleOne,.sparkleTwo,.ground,.loading span{animation-duration:.01ms!important;animation-iteration-count:1!important}.coin{opacity:1}.bitcoin{transform:translateY(98px) scale(.5);opacity:0}.ethereum,.tron{opacity:0}}
 .brand>img{object-fit:contain;filter:drop-shadow(0 0 10px #e3bd584d);animation:brand-mark-enter .8s .15s cubic-bezier(.2,.8,.2,1) both,brand-mark-glow 2.4s 1s ease-in-out infinite alternate}
+.screen{background:radial-gradient(ellipse at 50% 42%,#203B60 0%,#142A47 42%,#0B1729 100%)!important;color:#F7F9FC!important}
+.screen::before{background:linear-gradient(135deg,#FFFFFF0A 25%,transparent 25%,transparent 50%,#FFFFFF0A 50%,#FFFFFF0A 75%,transparent 75%)!important;opacity:.16!important}
+.screen .brand strong{color:#F7F9FC!important}.screen .brand strong span{color:#F0B90B!important}.screen .brand small{color:#DCE6F5!important}
+.screen .brand>img{background:#0B1729!important;border-color:#F0B90B55!important}
+.screen .loading{color:#F7F9FC!important}.screen .loading span{background:#F0B90B!important;box-shadow:0 0 10px #F0B90B66!important}
 @keyframes brand-mark-enter{from{opacity:0;transform:scale(.72) rotate(-12deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes brand-mark-glow{from{filter:drop-shadow(0 0 3px #e3bd5833)}to{filter:drop-shadow(0 0 13px #e3bd5877)}}
 .screen{background:radial-gradient(ellipse at 50% 54%,#e8dfc4 0,#f4f1e8 43%,#f8f7f2 80%);color:#292820}
@@ -36,6 +41,15 @@
 .sparkleOne,.sparkleTwo,.ground{background-color:#d2a63b;box-shadow:0 0 18px #d2a63b}
 .loading span{background:#245b3c;box-shadow:0 0 10px #245b3c44}
 @media(prefers-reduced-motion:reduce){.brand>img{animation:none}}
+
+.screen{background:radial-gradient(ellipse at 50% 42%,#203B60 0%,#142A47 42%,#0B1729 100%)!important;color:#F7F9FC!important}
+.screen::before{background:linear-gradient(135deg,#FFFFFF08 25%,transparent 25%,transparent 50%,#FFFFFF08 50%,#FFFFFF08 75%,transparent 75%)!important;opacity:.12!important}
+.brand strong,.brand small{color:#F7F9FC!important}
+.brand strong span{color:#F0B90B!important}
+.brand small{color:#D3DCE8!important;text-shadow:0 1px 8px #0008!important}
+.brand>img{background:#0B1729!important;border-color:#F0B90B55!important}
+.sparkleOne,.sparkleTwo,.loading span{background:#F0B90B!important;box-shadow:0 0 14px #F0B90B77!important}
+.ground{background:#F0B90B32!important;box-shadow:0 0 20px #F0B90B55!important}
 .wallet{filter:drop-shadow(0 20px 24px #24170f70)}
 .screen{background:radial-gradient(ellipse at 50% 53%,#493322 0,#2d2119 45%,#181512 88%);color:#F8FAFC}
 .screen::before{opacity:.08}

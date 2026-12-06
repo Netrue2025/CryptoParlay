@@ -7,6 +7,7 @@ import type { AuthenticationResponseJSON, RegistrationResponseJSON, WebAuthnCred
 import { ClientSession, Model, Types } from 'mongoose';
 import { User } from '../users/user.schema.js';
 import { WithdrawalSecurityProof } from './withdrawal-security.schema.js';
+import { SessionsService } from '../sessions/sessions.service.js';
 
 export type WithdrawalContext = { amount: number; destinationAddress: string; network: string; source: string };
 const contextHash = (context: WithdrawalContext) => createHash('sha256').update(JSON.stringify({ amount: Number(context.amount.toFixed(8)), destinationAddress: context.destinationAddress.trim(), network: context.network.trim().toLowerCase(), source: context.source.trim() })).digest('hex');
@@ -14,16 +15,16 @@ const b64url = (value: string) => Buffer.from(value, 'base64url');
 
 @Injectable()
 export class WithdrawalSecurityService {
-  constructor(@InjectModel(User.name) private readonly users: Model<User>, @InjectModel(WithdrawalSecurityProof.name) private readonly proofs: Model<WithdrawalSecurityProof>) {}
+  constructor(@InjectModel(User.name) private readonly users: Model<User>, @InjectModel(WithdrawalSecurityProof.name) private readonly proofs: Model<WithdrawalSecurityProof>, private readonly sessions: SessionsService) {}
 
-  private async saveChallenge(userId: string, purpose: 'registration' | 'authentication', challenge: string, hash: string) {
+  private async saveChallenge(userId: string, purpose: 'registration' | 'authentication' | 'login-authentication', challenge: string, hash: string) {
     const challengeId = randomBytes(24).toString('base64url');
     const stored = await this.users.updateOne({ _id: userId }, { $set: { withdrawalPasskeyChallenge: challenge, withdrawalPasskeyChallengeId: challengeId, withdrawalPasskeyChallengePurpose: purpose, withdrawalPasskeyChallengeContextHash: hash, withdrawalPasskeyChallengeExpiresAt: new Date(Date.now() + 10 * 60_000) } }).exec();
     if (!stored.matchedCount) throw new UnauthorizedException('Sign in to continue.');
     return challengeId;
   }
 
-  private async consumeChallenge(userId: string, challengeId: string, purpose: 'registration' | 'authentication', hash: string) {
+  private async consumeChallenge(userId: string, challengeId: string, purpose: 'registration' | 'authentication' | 'login-authentication', hash: string) {
     const user = await this.users.findById(userId).select('+withdrawalPasskeyChallenge +withdrawalPasskeyChallengeId +withdrawalPasskeyChallengePurpose +withdrawalPasskeyChallengeContextHash +withdrawalPasskeyChallengeExpiresAt').lean().exec();
     if (!user || user.withdrawalPasskeyChallengeId !== challengeId || user.withdrawalPasskeyChallengePurpose !== purpose || user.withdrawalPasskeyChallengeContextHash !== hash || !user.withdrawalPasskeyChallenge || !user.withdrawalPasskeyChallengeExpiresAt || user.withdrawalPasskeyChallengeExpiresAt.getTime() <= Date.now()) return null;
     const consumed = await this.users.updateOne({ _id: userId, withdrawalPasskeyChallengeId: challengeId, withdrawalPasskeyChallengePurpose: purpose, withdrawalPasskeyChallengeContextHash: hash, withdrawalPasskeyChallengeExpiresAt: { $gt: new Date() } }, { $unset: { withdrawalPasskeyChallenge: 1, withdrawalPasskeyChallengeId: 1, withdrawalPasskeyChallengePurpose: 1, withdrawalPasskeyChallengeContextHash: 1, withdrawalPasskeyChallengeExpiresAt: 1 } }).exec();
@@ -80,6 +81,32 @@ export class WithdrawalSecurityService {
     const options = await generateAuthenticationOptions({ rpID, allowCredentials: (user.withdrawalPasskeys as any[]).map((key) => ({ id: key.credentialId, transports: key.transports })), userVerification: 'required' });
     const challengeId = await this.saveChallenge(userId, 'authentication', options.challenge, contextHash(context));
     return { options, challengeId };
+  }
+
+  async loginAuthenticationOptions(emailInput: string) {
+    const user = await this.users.findOne({ email: emailInput.trim().toLowerCase(), isEmailVerified: true, isDisabled: { $ne: true } }).select('+withdrawalPasskeys').lean().exec();
+    if (!user?.withdrawalPasskeys?.length) throw new BadRequestException('No biometric login is registered for this account.');
+    const { rpID } = this.relyingParty();
+    const options = await generateAuthenticationOptions({ rpID, allowCredentials: (user.withdrawalPasskeys as any[]).map((key) => ({ id: key.credentialId, transports: key.transports })), userVerification: 'required' });
+    const challengeId = await this.saveChallenge(String(user._id), 'login-authentication', options.challenge, 'login');
+    return { options, challengeId };
+  }
+
+  async verifyLoginAuthentication(emailInput: string, response: AuthenticationResponseJSON, challengeId?: string) {
+    if (!challengeId || !/^[A-Za-z0-9_-]{32}$/.test(challengeId)) throw new ConflictException('Biometric login expired. Start again.');
+    const user = await this.users.findOne({ email: emailInput.trim().toLowerCase(), isEmailVerified: true, isDisabled: { $ne: true } }).select('+withdrawalPasskeys').exec();
+    if (!user?.withdrawalPasskeys?.length) throw new UnauthorizedException('No biometric login is registered for this account.');
+    const challenge = await this.consumeChallenge(String(user._id), challengeId, 'login-authentication', 'login');
+    if (!challenge) throw new ConflictException('Biometric login expired. Start again.');
+    const record: any = user.withdrawalPasskeys.find((key: any) => key.credentialId === response.id);
+    if (!record) throw new UnauthorizedException('This device is not registered for this account.');
+    const { rpID, origins } = this.relyingParty();
+    const credential: WebAuthnCredential = { id: record.credentialId, publicKey: new Uint8Array(record.publicKey), counter: record.counter, transports: record.transports };
+    const result = await verifyAuthenticationResponse({ response, expectedChallenge: challenge, expectedOrigin: origins, expectedRPID: rpID, credential, requireUserVerification: true });
+    if (!result.verified) throw new UnauthorizedException('Biometric login could not be verified.');
+    const updated = await this.users.updateOne({ _id: user._id, 'withdrawalPasskeys.credentialId': record.credentialId, 'withdrawalPasskeys.counter': record.counter }, { $set: { 'withdrawalPasskeys.$.counter': result.authenticationInfo.newCounter } }).exec();
+    if (!updated.matchedCount) throw new ConflictException('This biometric proof was already used. Try again.');
+    return { user, session: await this.sessions.create(String(user._id)) };
   }
 
   async verifyAuthentication(userId: string, response: AuthenticationResponseJSON, context: WithdrawalContext, challengeId?: string) {
