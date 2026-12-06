@@ -6,8 +6,8 @@
   place-items: center;
   min-height: 100svh;
   padding: 24px;
-  background: #f7f8fa;
-  color: #1e2329;
+  background: #f7f8fa url("/dashboard-dreamy-gradient.png") center / 100% 100% no-repeat;
+  color: #172033;
   font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -18,34 +18,14 @@
   gap: 12px;
 }
 
-.mark {
-  position: relative;
-  display: grid;
-  width: 76px;
-  height: 76px;
-  place-items: center;
-  border-radius: 21px;
-  background: #1e2329;
-  box-shadow: 0 12px 32px #1e232926;
-  animation: mark-pulse 1.6s ease-in-out infinite;
-}
-
-.mark::after {
-  position: absolute;
-  inset: -7px;
-  border: 2px solid transparent;
-  border-top-color: #F4B400;
-  border-right-color: #00A86B;
-  border-radius: 26px;
-  content: "";
-  animation: ring-spin 1.15s linear infinite;
-}
-
-.mark img {
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  object-fit: cover;
+.loaderVideo {
+  display: block;
+  width: min(86vw, 420px);
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border-radius: 18px;
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 15px 24px #52627B20);
 }
 
 .wordmark {
@@ -56,7 +36,7 @@
 }
 
 .label {
-  color: #747d88;
+  color: #52627B;
   font-size: 14px;
 }
 
@@ -80,17 +60,25 @@
   to { transform: rotate(360deg); }
 }
 
-@keyframes mark-pulse {
-  0%, 100% { transform: scale(.96); }
-  50% { transform: scale(1.04); }
-}
-
 @keyframes section-enter {
   from { opacity: 0; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mark, .mark::after, .inlineSpinner, .sectionEnter { animation: none; }
+  .inlineSpinner, .sectionEnter { animation: none; }
 }
+
+:global(html[data-dashboard-theme="dark"]) .screen {
+  background: radial-gradient(ellipse at 50% 0%, #1A3456, #0A1730 72%) !important;
+  color: #F1F5FA;
+}
+
+:global(html[data-dashboard-theme="dark"]) .loaderVideo {
+  mix-blend-mode: normal;
+  background: #FFFFFF;
+  box-shadow: 0 15px 34px #02091480;
+}
+
+:global(html[data-dashboard-theme="dark"]) .label { color: #B8C6D8; }
 
