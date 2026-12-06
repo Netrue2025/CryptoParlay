@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ArrowDownLeft, ArrowLeftRight, ArrowRight, ArrowUp, ArrowUpRight, Award, ChartNoAxesColumnIncreasing, Check, ChevronDown, Clock3, Copy, Ellipsis, Eye, EyeOff, Fingerprint, Gift, KeyRound, LockKeyhole,
+  ArrowDownLeft, ArrowLeftRight, ArrowRight, ArrowUp, ArrowUpRight, Award, ChartNoAxesColumnIncreasing, Check, ChevronDown, Clock3, Copy, Ellipsis, Eye, EyeOff, Fingerprint, Gift, KeyRound, LockKeyhole, Moon, Sun,
   CircleHelp, Crown, Gem, Headphones, Home, LogOut, Medal, Menu, ReceiptText, ScrollText, Settings, ShieldCheck, CalendarDays,
   Sparkles, Users, Wallet, WalletCards, X, Zap, User, Plus, Link2, Share2, UserPlus, Coins, Repeat2,
 } from "lucide-react";
@@ -387,6 +387,20 @@ export function Dashboard({ initialView = "overview" }: { initialView?: string }
   const [signingOut, setSigningOut] = useState(false);
   const [withdrawalSecurity, setWithdrawalSecurity] = useState<WithdrawalSecurityStatus | null>(null);
   const [isDemo, setIsDemo] = useState(false);
+  const [dashTheme, setDashTheme] = useState<"light" | "dark">("light");
+  const [themeReady, setThemeReady] = useState(false);
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem("cryptoparley-dashboard-theme");
+    if (saved === "light" || saved === "dark") setDashTheme(saved);
+    setThemeReady(true);
+  }, []);
+  useEffect(() => { if (themeReady) window.localStorage.setItem("cryptoparley-dashboard-theme", dashTheme); }, [dashTheme, themeReady]);
+  useEffect(() => {
+    if (!themeReady) return;
+    document.documentElement.dataset.dashboardTheme = dashTheme;
+    return () => { delete document.documentElement.dataset.dashboardTheme; };
+  }, [dashTheme, themeReady]);
 
   function navigateWithinDashboard(event: ReactMouseEvent<HTMLDivElement>) {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -497,13 +511,13 @@ export function Dashboard({ initialView = "overview" }: { initialView?: string }
   const refreshFinance = () => { if (!isDemo) void financeRequest<FinanceSummary>("me").then(setFinance).catch(() => undefined); };
   const activeContent = active === "wallet" ? <WalletView finance={finance} /> : active === "markets" ? <MarketsView balance={finance.balances.availableTrading} onBalanceUpdated={refreshFinance} /> : active === "deposit" ? <DepositView userId={userId} /> : active === "withdraw" ? <WithdrawalView /> : active === "notifications" ? <NotificationsPage /> : active === "trading" ? <TradingView balance={finance.balances.availableTrading} onBalanceUpdated={refreshFinance} /> : active === "referrals" ? <ReferralsView balance={finance.balances.referral} /> : active === "levels" ? <LevelsView /> : active === "transactions" ? <TransactionsView finance={finance} /> : active === "settings" ? <SettingsView email={email} name={userName} onSignOut={signOut} /> : active === "help" ? <HelpView /> : <Overview email={email} name={userName} finance={finance} onBalanceUpdated={refreshFinance} onMore={() => setMobileOpen(true)} />;
   const initials = userName ? userName.slice(0, 1).toUpperCase() : email ? email.slice(0, 1).toUpperCase() : "U";
-  return <NotificationProvider><div className="dash-app" onClick={navigateWithinDashboard}>
+  return <NotificationProvider><div className="dash-app" data-theme={dashTheme} onClick={navigateWithinDashboard}>
     {withdrawalSecurity && !withdrawalSecurity.configured && <WithdrawalSecurityPrompt onComplete={setWithdrawalSecurity} />}
     {signingOut && <AppPreloader label="Signing out..." />}
     <aside className="dash-sidebar"><p className="dash-sidebar-greeting">Welcome back,<br /><strong>{userName || email.split("@")[0] || "there"}</strong> <span aria-hidden="true">😊</span></p><NavLinks active={active} /><div className="dash-sidebar-bottom"><div className="dash-help-card"><span><ShieldCheck size={17} /></span><b>Your account, protected</b><small>Security features are coming soon.</small></div><button type="button" className="dash-signout" onClick={signOut}><LogOut size={18} />Sign out</button></div></aside>
     {mobileOpen && <div className="dash-mobile-backdrop" onClick={() => setMobileOpen(false)} />}
-    <aside className={`dash-mobile-sidebar ${mobileOpen ? "open" : ""}`} aria-hidden={!mobileOpen}><div className="dash-mobile-sidebar-head"><p className="dash-sidebar-greeting">Welcome back,<br /><strong>{userName || email.split("@")[0] || "there"}</strong> <span aria-hidden="true">😊</span></p><button type="button" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X size={20} /></button></div><NavLinks active={active} onNavigate={() => setMobileOpen(false)} /></aside>
-    <div className="dash-main"><header className="dash-topbar"><button type="button" className="dash-mobile-menu" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={21} /></button><div className="dash-crumb">Workspace <span>/</span> {formatView(active)}</div><div className="dash-topbar-actions"><NotificationBell className="dash-icon-button" label="Notifications" size={18} /><span className="dash-user-separator" /><a className="dash-user-button" href="/dashboard?view=settings"><span className="dash-user-avatar">{initials}</span><span className="dash-user-name">{userName || email}</span><ChevronDown size={15} /></a></div></header>
+    <aside className={`dash-mobile-sidebar ${mobileOpen ? "open" : ""}`} aria-hidden={!mobileOpen}><div className="dash-mobile-sidebar-head"><p className="dash-sidebar-greeting">Welcome back,<br /><strong>{userName || email.split("@")[0] || "there"}</strong> <span aria-hidden="true">😊</span></p><div className="dash-mobile-head-actions"><button type="button" className="dash-theme-toggle" aria-label={`Switch to ${dashTheme === "dark" ? "light" : "dark"} mode`} onClick={() => setDashTheme((theme) => theme === "dark" ? "light" : "dark")}>{dashTheme === "dark" ? <Sun size={17} /> : <Moon size={17} />}</button><button type="button" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X size={20} /></button></div></div><NavLinks active={active} onNavigate={() => setMobileOpen(false)} /></aside>
+    <div className="dash-main"><header className="dash-topbar"><button type="button" className="dash-mobile-menu" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={21} /></button><div className="dash-crumb">Workspace <span>/</span> {formatView(active)}</div><div className="dash-topbar-actions"><button type="button" className="dash-theme-toggle" aria-label={`Switch to ${dashTheme === "dark" ? "light" : "dark"} mode`} title={`Switch to ${dashTheme === "dark" ? "light" : "dark"} mode`} onClick={() => setDashTheme((theme) => theme === "dark" ? "light" : "dark")}>{dashTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}</button><NotificationBell className="dash-icon-button" label="Notifications" size={18} /><span className="dash-user-separator" /><a className="dash-user-button" href="/dashboard?view=settings"><span className="dash-user-avatar">{initials}</span><span className="dash-user-name">{userName || email}</span><ChevronDown size={15} /></a></div></header>
       <main className="dash-page"><div className="dash-hello"><div><p>Good to see you</p><h2>Welcome back<span>.</span></h2></div></div><div key={active} className={loadingStyles.sectionEnter}>{activeContent}</div></main>
       <nav className="dash-bottom-nav" aria-label="Quick navigation">{[{ id: "overview", label: "Home", icon: Home }, { id: "markets", label: "Markets", icon: ChartNoAxesColumnIncreasing }, { id: "trading", label: "Trade", icon: Repeat2 }, { id: "transactions", label: "Futures", icon: ScrollText }, { id: "wallet", label: "Wallet", icon: WalletCards }].map(({ id, label, icon: Icon }) => <a href={id === "overview" ? "/dashboard" : `/dashboard?view=${id}`} key={id} className={active === id ? "active" : ""} aria-current={active === id ? "page" : undefined}><Icon size={22} strokeWidth={1.9} /><span>{label}</span></a>)}</nav>
     </div>
