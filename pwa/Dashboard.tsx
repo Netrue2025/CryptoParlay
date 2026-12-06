@@ -23,7 +23,6 @@ import { SupportChat } from "./SupportChat";
 import { WithdrawalSecurityPrompt } from "./WithdrawalSecurityPrompt";
 import { withdrawalSecurityApi, WithdrawalSecurityStatus } from "../lib/withdrawal-security-api";
 import { siteConfig } from "../config/site";
-import { DEMO_EMAIL, endDemoSession, hasDemoSession } from "../lib/demo-session";
 import { clearAppClosedAt, markAppClosed } from "../lib/referral-install";
 
 const navItems = [
@@ -41,7 +40,6 @@ const normalizeView = (value: string | null | undefined) => value && validViews.
 const money = (amount: number) => `$${amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 8 })}`;
 const formatLockTerm = (days: number) => { const minutes = Math.max(1, Math.round(days * 1440)); const wholeDays = Math.floor(minutes / 1440); const hours = Math.floor((minutes % 1440) / 60); const remainingMinutes = minutes % 60; return [wholeDays ? `${wholeDays}d` : "", hours ? `${hours}h` : "", remainingMinutes ? `${remainingMinutes}m` : ""].filter(Boolean).join(" "); };
 const emptyFinance: FinanceSummary = { balances: { trading: 0, referral: 0, availableTrading: 0, maturedPrincipal: 0, availableMaturedPrincipal: 0, lockedCapital: 0, nextCapitalUnlockAt: null, capitalLockDays: 60, availableReferral: 0, totalProfitEarned: 0, availableProfit: 0 }, dailyPnl: 0, transactions: [] };
-const demoFinance: FinanceSummary = { membership: { level: "Plus", withdrawalReviewHours: 24, withdrawalFeeDiscountPercent: 0 }, balances: { trading: 24780.32, referral: 1250, availableTrading: 24780.32, maturedPrincipal: 0, availableMaturedPrincipal: 0, lockedCapital: 0, nextCapitalUnlockAt: null, capitalLockDays: 60, availableReferral: 1250, totalProfitEarned: 2785.21, availableProfit: 2785.21 }, dailyPnl: 285.20, transactions: [] };
 
 function BalanceAmount({ amount, decimals = 8 }: { amount: number; decimals?: number }) {
   return <>${amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: decimals })}</>;
@@ -143,11 +141,6 @@ function MobileHome({ email, name, finance, onBalanceUpdated, onMore }: { email:
   const dailyPnl = finance.dailyPnl ?? 0;
   const currentBalance = finance.balances.availableTrading;
   const pnlPercent = currentBalance > 0 ? Math.abs(dailyPnl / currentBalance * 100) : null;
-  const sampleActivity: { id: string; kind: "deposit" | "trade" | "referral"; label: string; amount: string; change?: string; time: string }[] = [
-    { id: "sample-deposit", kind: "deposit", label: "Deposit", amount: "+0.5 BTC", time: "2m ago" },
-    { id: "sample-trade", kind: "trade", label: "Trade", amount: "BTC/USDT", change: "+2.45%", time: "5m ago" },
-    { id: "sample-referral", kind: "referral", label: "Referral Reward", amount: "+50 USDT", time: "1h ago" },
-  ];
   return <section className="dash-mobile-home" aria-label="Home overview">
     <header className="dash-mobile-greeting"><p className="dash-welcome-greeting">Welcome back, <strong>{firstName}</strong> <span aria-hidden="true">😊</span></p><div className="dash-mobile-greeting-actions"><NotificationBell className="dash-mobile-notification" size={22} /><a href="/dashboard?view=settings" className="dash-mobile-profile" aria-label="Open profile"><img src="/dashboard-profile.png" alt="" />{initials}</a></div></header>
     <article className="dash-mobile-balance">
@@ -163,7 +156,7 @@ function MobileHome({ email, name, finance, onBalanceUpdated, onMore }: { email:
       <a href="/dashboard?view=withdraw&wallet=profit#profit-withdraw-section" className="dash-mobile-balance-summary"><span className="dash-mobile-summary-icon"><Zap size={17} /></span><small>Total profit earned</small><strong><BalanceAmount amount={finance.balances.availableProfit ?? 0} decimals={2} /></strong><span className="dash-mobile-summary-action">Withdraw profit <ArrowRight size={13}/></span></a>
     </div>
     <BtcMarketChart availableBalance={finance.balances.availableTrading} onBalanceUpdated={onBalanceUpdated} />
-    <article className="dash-mobile-activity"><div><h2>Recent Activity</h2><a href="/dashboard?view=transactions">View all <ArrowRight size={14} /></a></div>{finance.transactions.length ? finance.transactions.slice(0, 3).map((item) => <div className="dash-mobile-activity-row" key={item.id}><span className={`dash-mobile-activity-icon ${item.type === "withdrawal" ? "out" : "in"}`}>{item.type === "deposit" ? <ArrowUp size={17} /> : <ArrowDownLeft size={17} />}</span><span><b>{item.type === "deposit" ? "Deposit" : "Withdrawal"}</b><small className={`dash-status-label ${financeStatusTone(item.status)}`}>{financeStatusLabel(item.status)}</small></span><strong className={item.type === "deposit" ? "in" : "out"}>{item.type === "deposit" ? "+" : "-"}{money(item.amount)}<small>{timeAgo(item.createdAt)}</small></strong></div>) : sampleActivity.map((item) => <div className="dash-mobile-activity-row" key={item.id}><span className={`dash-mobile-activity-icon ${item.kind}`}>{item.kind === "deposit" ? <ArrowUp size={17} /> : item.kind === "trade" ? <ArrowLeftRight size={17} /> : <Gift size={17} />}</span><span><b>{item.label}</b></span><strong className={item.kind}>{item.kind === "trade" ? <span className="dash-demo-trade-value"><span>{item.amount}</span><b>{item.change}</b></span> : item.amount}<small>{item.time}</small></strong></div>)}</article>
+    <article className="dash-mobile-activity"><div><h2>Recent Activity</h2><a href="/dashboard?view=transactions">View all <ArrowRight size={14} /></a></div>{finance.transactions.length ? finance.transactions.slice(0, 3).map((item) => <div className="dash-mobile-activity-row" key={item.id}><span className={`dash-mobile-activity-icon ${item.type === "withdrawal" ? "out" : "in"}`}>{item.type === "deposit" ? <ArrowUp size={17} /> : <ArrowDownLeft size={17} />}</span><span><b>{item.type === "deposit" ? "Deposit" : "Withdrawal"}</b><small className={`dash-status-label ${financeStatusTone(item.status)}`}>{financeStatusLabel(item.status)}</small></span><strong className={item.type === "deposit" ? "in" : "out"}>{item.type === "deposit" ? "+" : "-"}{money(item.amount)}<small>{timeAgo(item.createdAt)}</small></strong></div>) : <p className="dash-empty-activity">No recent activity yet.</p>}</article>
     <p className="dash-mobile-disclosure">Account balances update after approved transactions.</p>
   </section>;
 }
@@ -386,7 +379,6 @@ export function Dashboard({ initialView = "overview" }: { initialView?: string }
   const [active, setActive] = useState(() => normalizeView(initialView));
   const [signingOut, setSigningOut] = useState(false);
   const [withdrawalSecurity, setWithdrawalSecurity] = useState<WithdrawalSecurityStatus | null>(null);
-  const [isDemo, setIsDemo] = useState(false);
   const [dashTheme, setDashTheme] = useState<"light" | "dark">("light");
   const [themeReady, setThemeReady] = useState(false);
 
@@ -427,16 +419,6 @@ export function Dashboard({ initialView = "overview" }: { initialView?: string }
       return () => { active = false; };
     }
     clearAppClosedAt();
-    if (hasDemoSession()) {
-      setIsDemo(true);
-      setUserId("local-demo");
-      setEmail(DEMO_EMAIL);
-      setUserName("Demo Trader");
-      setFinance(demoFinance);
-      setWithdrawalSecurity({ pinEnabled: false, biometricEnabled: false, biometricCount: 0, configured: true });
-      setReady(true);
-      return () => { active = false; };
-    }
     authRequest<{ user: AuthUser }>("me").then(({ user }) => {
       if (!active) return;
       setUserId(user.id);
@@ -449,7 +431,7 @@ export function Dashboard({ initialView = "overview" }: { initialView?: string }
     return () => { active = false; };
   }, [router]);
   useEffect(() => {
-    if (!ready || isDemo) return;
+    if (!ready) return;
     const lockAfterIdle = 3 * 60_000;
     let idleTimer = 0;
     let hiddenAt = 0;
@@ -488,8 +470,8 @@ export function Dashboard({ initialView = "overview" }: { initialView?: string }
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onPageHide);
     };
-  }, [ready, isDemo, router]);
-  useEffect(() => { if (ready && !isDemo) financeRequest<FinanceSummary>("me").then(setFinance).catch(() => undefined); }, [active, ready, isDemo]);
+  }, [ready, router]);
+  useEffect(() => { if (ready) financeRequest<FinanceSummary>("me").then(setFinance).catch(() => undefined); }, [active, ready]);
   useEffect(() => {
     const syncView = () => setActive(normalizeView(new URLSearchParams(window.location.search).get("view")));
     window.addEventListener("popstate", syncView);
@@ -499,16 +481,11 @@ export function Dashboard({ initialView = "overview" }: { initialView?: string }
     window.localStorage.removeItem("cryptoparley-app-locked");
     window.localStorage.removeItem("cryptoparley-quick-login-email");
     clearAppClosedAt();
-    if (isDemo) {
-      endDemoSession();
-      router.replace("/sign-in");
-      return;
-    }
     setSigningOut(true);
     try { await authRequest("signout", {}); } finally { router.replace("/sign-in"); }
   }
   if (!ready) return <AppPreloader label="Loading your account..." />;
-  const refreshFinance = () => { if (!isDemo) void financeRequest<FinanceSummary>("me").then(setFinance).catch(() => undefined); };
+  const refreshFinance = () => { void financeRequest<FinanceSummary>("me").then(setFinance).catch(() => undefined); };
   const activeContent = active === "wallet" ? <WalletView finance={finance} /> : active === "markets" ? <MarketsView balance={finance.balances.availableTrading} onBalanceUpdated={refreshFinance} /> : active === "deposit" ? <DepositView userId={userId} /> : active === "withdraw" ? <WithdrawalView /> : active === "notifications" ? <NotificationsPage /> : active === "trading" ? <TradingView balance={finance.balances.availableTrading} onBalanceUpdated={refreshFinance} /> : active === "referrals" ? <ReferralsView balance={finance.balances.referral} /> : active === "levels" ? <LevelsView /> : active === "transactions" ? <TransactionsView finance={finance} /> : active === "settings" ? <SettingsView email={email} name={userName} onSignOut={signOut} /> : active === "help" ? <HelpView /> : <Overview email={email} name={userName} finance={finance} onBalanceUpdated={refreshFinance} onMore={() => setMobileOpen(true)} />;
   const initials = userName ? userName.slice(0, 1).toUpperCase() : email ? email.slice(0, 1).toUpperCase() : "U";
   return <NotificationProvider><div className="dash-app" data-theme={dashTheme} onClick={navigateWithinDashboard}>

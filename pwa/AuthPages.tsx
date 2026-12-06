@@ -7,7 +7,6 @@ import { countries } from "../lib/countries";
 import { authRequest } from "../lib/auth-api";
 import { AppPreloader } from "../components/AppPreloader";
 import { clearAppClosedAt, clearPendingReferral, getPendingReferral, isStandalonePwa, savePendingReferral } from "../lib/referral-install";
-import { DEMO_EMAIL, DEMO_PASSWORD, isDemoCredential, startDemoSession } from "../lib/demo-session";
 
 function PasswordField({ id, label, placeholder, value, onChange, autoComplete }: {
   id: string; label: string; placeholder: string; value: string; onChange: (value: string) => void; autoComplete: string;
@@ -120,14 +119,6 @@ export function SignInPage() {
     setNotice("");
     try {
       const email = String(formData.get("email") ?? "").trim().toLowerCase();
-      if (isDemoCredential(email, password)) {
-        if (!startDemoSession()) throw new Error("Demo access could not be saved in this browser. Enable local storage and try again.");
-        localStorage.removeItem("cryptoparley-app-locked");
-        localStorage.removeItem("cryptoparley-quick-login-email");
-        clearAppClosedAt();
-        router.push("/dashboard");
-        return;
-      }
       await authRequest("signin", { email, password });
       localStorage.removeItem("cryptoparley-app-locked");
       if (localStorage.getItem("cryptoparley-quick-login-email") !== email) localStorage.removeItem("cryptoparley-quick-login-email");
@@ -147,7 +138,6 @@ export function SignInPage() {
         <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
         {notice && <p className="auth-notice" role="status">{notice}</p>}
       </form>
-      <aside className="auth-demo-access"><div><strong>Demo account</strong><span>Sample dashboard · works without a live account service</span></div><dl><div><dt>Email</dt><dd>{DEMO_EMAIL}</dd></div><div><dt>Password</dt><dd>{DEMO_PASSWORD}</dd></div></dl><button type="button" onClick={() => { if (startDemoSession()) router.push("/dashboard"); else setNotice("Demo access could not be saved in this browser. Enable local storage and try again."); }}>Open demo dashboard</button></aside>
       <p className="auth-switch">New to CryptoParlay? <a href="/sign-up">Create an account</a></p>
     </section>
   </main></>;
