@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { FilterQuery, Model, UpdateQuery } from 'mongoose';
 import { randomBytes } from 'node:crypto';
 import { User, UserDocument } from './user.schema.js';
 
@@ -12,6 +12,8 @@ export class UsersService {
     return includePassword ? query.select('+passwordHash').exec() : query.exec();
   }
   findByEmailById(id: string) { return this.users.findById(id).exec(); }
+  findById(id: User['_id']) { return this.users.findById(id); }
+  updateOne(filter: FilterQuery<User>, update: UpdateQuery<User>) { return this.users.updateOne(filter, update); }
   create(data: Pick<User, 'fullName' | 'email' | 'passwordHash'> & Partial<Pick<User, 'loginPasscodeHash'>>, referredBy?: User['_id']) {
     const referralCode = `EV${randomBytes(6).toString('hex').toUpperCase()}`;
     return this.users.create({ ...data, membershipLevel: 'Blue', referralCode, ...(referredBy ? { referredBy } : {}), email: data.email.trim().toLowerCase() });
