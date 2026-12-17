@@ -121,7 +121,10 @@ export function SignInPage() {
       const email = String(formData.get("email") ?? "").trim().toLowerCase();
       await authRequest("signin", { email, password });
       localStorage.removeItem("cryptoparley-app-locked");
-      if (localStorage.getItem("cryptoparley-quick-login-email") !== email) localStorage.removeItem("cryptoparley-quick-login-email");
+      if (localStorage.getItem("cryptoparley-quick-login-email") !== email) {
+        localStorage.removeItem("cryptoparley-quick-login-email");
+        localStorage.removeItem("cryptoparley-quick-login-methods");
+      }
       clearAppClosedAt();
       router.push("/dashboard");
     } catch (error) {

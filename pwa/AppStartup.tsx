@@ -16,8 +16,9 @@ export function AppStartup() {
       if (!hasCompletedAppSetup()) { setShowIntro(true); return; }
       const email = window.localStorage.getItem("cryptoparley-quick-login-email");
       const closedAt = getAppClosedAt();
-      const shouldQuickUnlock = Boolean(email && closedAt && Date.now() - closedAt >= 3 * 60_000);
-      window.localStorage.setItem("cryptoparley-app-locked", "true");
+      const shouldQuickUnlock = Boolean(email && closedAt);
+      if (shouldQuickUnlock) window.localStorage.setItem("cryptoparley-app-locked", "true");
+      else window.localStorage.removeItem("cryptoparley-app-locked");
       clearAppClosedAt();
       router.replace(shouldQuickUnlock ? "/unlock" : "/sign-in");
     }, 4000);
