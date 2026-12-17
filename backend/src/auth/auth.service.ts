@@ -109,22 +109,22 @@ export class AuthService {
   async signinWithPasscode(emailInput: string, passcode: string) {
     const user = await this.users.findByEmail(emailInput.trim().toLowerCase(), true);
     if (!user) throw new UnauthorizedException('Invalid email or passcode.');
-    const secured = await this.users.findById(user._id).select('+loginPasscodeHash +loginPasscodeFailedAttempts +loginPasscodeLockedUntil').exec();
+    const secured = await this.users.findWithPasscodeState(String(user._id));
     if (!secured?.loginPasscodeHash) throw new UnauthorizedException('No login passcode is set for this account. Sign in with your password.');
     if (secured.loginPasscodeLockedUntil && secured.loginPasscodeLockedUntil.getTime() > Date.now()) throw new ForbiddenException('Too many incorrect passcode attempts. Try again in 15 minutes.');
     const valid = await argon2.verify(secured.loginPasscodeHash, passcode);
     if (!valid) {
-      await this.users.updateOne({ _id: user._id }, { $inc: { loginPasscodeFailedAttempts: 1 } }).exec();
-      const recent = await this.users.findById(user._id).select('+loginPasscodeFailedAttempts').lean().exec();
+      await this.users.incrementPasscodeFailures(String(user._id));
+      const recent = await this.users.findPasscodeFailedAttempts(String(user._id));
       if ((recent?.loginPasscodeFailedAttempts ?? 0) >= 5) {
-        await this.users.updateOne({ _id: user._id }, { $set: { loginPasscodeLockedUntil: new Date(Date.now() + 15 * 60_000), loginPasscodeFailedAttempts: 0 } }).exec();
+        await this.users.lockPasscode(String(user._id), new Date(Date.now() + 15 * 60_000));
         throw new ForbiddenException('Too many incorrect passcode attempts. Try again in 15 minutes.');
       }
       throw new UnauthorizedException('Invalid email or passcode.');
     }
     if (user.isDisabled) throw new ForbiddenException('This account is disabled. Contact support.');
     if (!user.isEmailVerified) throw new ForbiddenException('Verify your email before signing in.');
-    await this.users.updateOne({ _id: user._id }, { $set: { loginPasscodeFailedAttempts: 0, loginPasscodeLockedUntil: null } }).exec();
+    await this.users.resetPasscodeFailures(String(user._id));
     const session = await this.sessions.create(String(user._id));
     return { user: this.users.safe(user), session };
   }
