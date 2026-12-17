@@ -2009,6 +2009,9 @@ body{background:#F8FAFC;color:#1A202C}
 :root[data-dashboard-theme="dark"] .dash-modal-layer .dash-modal-card input,:root[data-dashboard-theme="dark"] .dash-modal-layer .dash-modal-card select,:root[data-dashboard-theme="dark"] .dash-modal-layer .dash-modal-card textarea{border-color:#354D6D!important;background:#0E1D34!important;color:#F1F5FA!important}
 @media(max-width:800px){.dash-app[data-theme="dark"] .dash-bottom-nav{background:#0D1D35F2!important;border-color:#29415F!important;box-shadow:0 -8px 28px #02091455!important}}
 
+.dash-modal-primary,.dash-modal-secondary,.dash-security-choice-buttons button,.dash-security-save{display:inline-flex;align-items:center;justify-content:center;gap:8px;vertical-align:middle}
+.dash-modal-primary>svg,.dash-modal-secondary>svg,.dash-security-choice-buttons button>svg,.dash-security-save>svg{flex:0 0 auto;vertical-align:middle}
+
 /* Keep sign-in centered with a clearly padded card on desktop and mobile. */
 .auth-page-login{box-sizing:border-box;align-items:center!important;justify-content:center!important;padding:clamp(24px,6vh,56px) max(20px,env(safe-area-inset-left)) max(32px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-right))!important}
 .auth-card-login{box-sizing:border-box;width:min(100%,460px)!important;margin:auto!important;padding:clamp(28px,6vw,42px)!important;border:1px solid #E5E7EB!important;border-radius:24px!important;background:#FFFFFFF5!important;box-shadow:0 20px 60px #101B2D16,inset 0 1px #FFFFFF!important}

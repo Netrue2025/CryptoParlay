@@ -32,15 +32,15 @@ export class WithdrawalSecurityService {
   }
 
   async status(userId: string) {
-    const user = await this.users.findById(userId).select('+withdrawalPinHash +withdrawalPasskeys').lean().exec();
+    const user = await this.users.findById(userId).select('+loginPasscodeHash +withdrawalPasskeys').lean().exec();
     if (!user) throw new UnauthorizedException('Sign in to continue.');
-    return { pinEnabled: Boolean(user.withdrawalPinHash), biometricEnabled: Boolean(user.withdrawalPasskeys?.length), biometricCount: user.withdrawalPasskeys?.length ?? 0, configured: Boolean(user.withdrawalPinHash || user.withdrawalPasskeys?.length) };
+    return { pinEnabled: Boolean(user.loginPasscodeHash), biometricEnabled: Boolean(user.withdrawalPasskeys?.length), biometricCount: user.withdrawalPasskeys?.length ?? 0, configured: Boolean(user.loginPasscodeHash || user.withdrawalPasskeys?.length) };
   }
 
   async setPin(userId: string, pin: string) {
     const hash = await argon2.hash(pin, { type: argon2.argon2id });
-    await this.users.updateOne({ _id: userId }, { $set: { withdrawalPinHash: hash, withdrawalPinFailedAttempts: 0, withdrawalPinLockedUntil: null } }).exec();
-    return { message: 'Withdrawal PIN saved.', ...(await this.status(userId)) };
+    await this.users.updateOne({ _id: userId }, { $set: { loginPasscodeHash: hash, loginPasscodeFailedAttempts: 0, loginPasscodeLockedUntil: null }, $unset: { withdrawalPinHash: 1, withdrawalPinFailedAttempts: 1, withdrawalPinLockedUntil: 1 } }).exec();
+    return { message: 'App unlock PIN saved for sign-in and withdrawals.', ...(await this.status(userId)) };
   }
 
   private relyingParty() {
@@ -76,7 +76,7 @@ export class WithdrawalSecurityService {
 
   async authenticationOptions(userId: string, context: WithdrawalContext) {
     const user = await this.users.findById(userId).select('+withdrawalPasskeys').lean().exec();
-    if (!user?.withdrawalPasskeys?.length) throw new BadRequestException('Set up device verification or a withdrawal PIN first.');
+    if (!user?.withdrawalPasskeys?.length) throw new BadRequestException('Set up device biometrics for app unlock and withdrawals first.');
     const { rpID } = this.relyingParty();
     const options = await generateAuthenticationOptions({ rpID, allowCredentials: (user.withdrawalPasskeys as any[]).map((key) => ({ id: key.credentialId, transports: key.transports })), userVerification: 'required' });
     const challengeId = await this.saveChallenge(userId, 'authentication', options.challenge, contextHash(context));
@@ -135,19 +135,19 @@ export class WithdrawalSecurityService {
       return;
     }
     if (!verification.pin) throw new UnauthorizedException('Verify this withdrawal with your PIN or device biometrics.');
-    const user = await this.users.findById(userId).select('+withdrawalPinHash +withdrawalPinFailedAttempts +withdrawalPinLockedUntil').session(session ?? null).exec();
-    if (!user?.withdrawalPinHash) throw new ForbiddenException('Set a withdrawal PIN or device verification before withdrawing.');
-    if (user.withdrawalPinLockedUntil && user.withdrawalPinLockedUntil.getTime() > Date.now()) throw new ForbiddenException('Too many incorrect PIN attempts. Try again in 15 minutes.');
-    const valid = await argon2.verify(user.withdrawalPinHash, verification.pin);
+    const user = await this.users.findById(userId).select('+loginPasscodeHash +loginPasscodeFailedAttempts +loginPasscodeLockedUntil').session(session ?? null).exec();
+    if (!user?.loginPasscodeHash) throw new ForbiddenException('Set an app unlock PIN or device biometrics before withdrawing.');
+    if (user.loginPasscodeLockedUntil && user.loginPasscodeLockedUntil.getTime() > Date.now()) throw new ForbiddenException('Too many incorrect PIN attempts. Try again in 15 minutes.');
+    const valid = await argon2.verify(user.loginPasscodeHash, verification.pin);
     if (!valid) {
-      await this.users.updateOne({ _id: userId }, { $inc: { withdrawalPinFailedAttempts: 1 } }, { session }).exec();
-      const recent = await this.users.findById(userId).select('+withdrawalPinFailedAttempts').session(session ?? null).lean().exec();
-      if ((recent?.withdrawalPinFailedAttempts ?? 0) >= 5) {
-        await this.users.updateOne({ _id: userId }, { $set: { withdrawalPinLockedUntil: new Date(Date.now() + 15 * 60_000), withdrawalPinFailedAttempts: 0 } }, { session }).exec();
+      await this.users.updateOne({ _id: userId }, { $inc: { loginPasscodeFailedAttempts: 1 } }, { session }).exec();
+      const recent = await this.users.findById(userId).select('+loginPasscodeFailedAttempts').session(session ?? null).lean().exec();
+      if ((recent?.loginPasscodeFailedAttempts ?? 0) >= 5) {
+        await this.users.updateOne({ _id: userId }, { $set: { loginPasscodeLockedUntil: new Date(Date.now() + 15 * 60_000), loginPasscodeFailedAttempts: 0 } }, { session }).exec();
         throw new ForbiddenException('Too many incorrect PIN attempts. Try again in 15 minutes.');
       }
-      throw new UnauthorizedException('Withdrawal PIN is incorrect.');
+      throw new UnauthorizedException('App unlock PIN is incorrect.');
     }
-    if (user.withdrawalPinFailedAttempts || user.withdrawalPinLockedUntil) await this.users.updateOne({ _id: userId }, { $set: { withdrawalPinFailedAttempts: 0, withdrawalPinLockedUntil: null } }, { session }).exec();
+    if (user.loginPasscodeFailedAttempts || user.loginPasscodeLockedUntil) await this.users.updateOne({ _id: userId }, { $set: { loginPasscodeFailedAttempts: 0, loginPasscodeLockedUntil: null } }, { session }).exec();
   }
 }
