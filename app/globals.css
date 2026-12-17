@@ -2008,3 +2008,11 @@ body{background:#F8FAFC;color:#1A202C}
 :root[data-dashboard-theme="dark"] .dash-modal-layer .dash-modal-card small,:root[data-dashboard-theme="dark"] .dash-modal-layer .dash-modal-card span{color:#A7B6C9}
 :root[data-dashboard-theme="dark"] .dash-modal-layer .dash-modal-card input,:root[data-dashboard-theme="dark"] .dash-modal-layer .dash-modal-card select,:root[data-dashboard-theme="dark"] .dash-modal-layer .dash-modal-card textarea{border-color:#354D6D!important;background:#0E1D34!important;color:#F1F5FA!important}
 @media(max-width:800px){.dash-app[data-theme="dark"] .dash-bottom-nav{background:#0D1D35F2!important;border-color:#29415F!important;box-shadow:0 -8px 28px #02091455!important}}
+
+/* Keep sign-in centered with a clearly padded card on desktop and mobile. */
+.auth-page-login{box-sizing:border-box;align-items:center!important;justify-content:center!important;padding:clamp(24px,6vh,56px) max(20px,env(safe-area-inset-left)) max(32px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-right))!important}
+.auth-card-login{box-sizing:border-box;width:min(100%,460px)!important;margin:auto!important;padding:clamp(28px,6vw,42px)!important;border:1px solid #E5E7EB!important;border-radius:24px!important;background:#FFFFFFF5!important;box-shadow:0 20px 60px #101B2D16,inset 0 1px #FFFFFF!important}
+.auth-card-login .auth-heading{margin-bottom:28px}
+.auth-card-login .auth-switch{margin-top:22px}
+@media(max-width:560px){.auth-page-login{align-items:center!important;padding:24px 20px max(28px,env(safe-area-inset-bottom))!important}.auth-card-login{width:min(100%,430px)!important;padding:28px 22px!important;border:1px solid #E5E7EB!important;border-radius:21px!important;box-shadow:0 16px 44px #101B2D12,inset 0 1px #FFFFFF!important}}
+@media(max-height:700px){.auth-page-login{align-items:flex-start!important;padding-top:20px!important;padding-bottom:20px!important}.auth-card-login{margin-top:auto!important;margin-bottom:auto!important}}
