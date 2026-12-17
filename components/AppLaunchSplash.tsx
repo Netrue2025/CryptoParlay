@@ -16,7 +16,7 @@ export function AppLaunchSplash() {
       </svg>
       <span className={styles.ground} />
     </div>
-    <div className={styles.brand}><img src="/cryptoparley-logo.png" alt="" /><strong>Crypto<span>Parlay</span></strong><small>YOUR NEXT MOVE STARTS HERE</small></div>
+    <div className={styles.brand}><img src="/cryptoparley-splash-mark.webp" alt="" fetchPriority="high" decoding="async" /><strong>Crypto<span>Parlay</span></strong><small>YOUR NEXT MOVE STARTS HERE</small></div>
     <div className={styles.loading}><span /><span /><span /></div>
   </main>;
 }
