@@ -38,6 +38,11 @@ export class UsersService {
   findByIdWithPassword(id: string) { return this.users.findById(id).select('+passwordHash').exec(); }
   updateProfile(userId: string, updates: { fullName?: string; email?: string }) { return this.users.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).exec(); }
   setLoginPin(userId: string, loginPasscodeHash: string) { return this.users.updateOne({ _id: userId }, { $set: { loginPasscodeHash, loginPasscodeFailedAttempts: 0, loginPasscodeLockedUntil: null } }).exec(); }
+  findWithPasscodeState(userId: string) { return this.users.findById(userId).select('+loginPasscodeHash +loginPasscodeFailedAttempts +loginPasscodeLockedUntil').exec(); }
+  findPasscodeFailedAttempts(userId: string) { return this.users.findById(userId).select('+loginPasscodeFailedAttempts').lean().exec(); }
+  incrementPasscodeFailures(userId: string) { return this.users.updateOne({ _id: userId }, { $inc: { loginPasscodeFailedAttempts: 1 } }).exec(); }
+  lockPasscode(userId: string, until: Date) { return this.users.updateOne({ _id: userId }, { $set: { loginPasscodeLockedUntil: until, loginPasscodeFailedAttempts: 0 } }).exec(); }
+  resetPasscodeFailures(userId: string) { return this.users.updateOne({ _id: userId }, { $set: { loginPasscodeFailedAttempts: 0, loginPasscodeLockedUntil: null } }).exec(); }
   updateAdminPermissions(userId: string, adminPermissions: string[]) { return this.users.findByIdAndUpdate(userId, { adminPermissions }, { new: true }).exec(); }
   updateAccountControls(userId: string, updates: { isDisabled?: boolean; withdrawalsDisabled?: boolean }) { return this.users.findByIdAndUpdate(userId, updates, { new: true }).exec(); }
   listAdmins() { return this.users.find({ role: 'admin', isSuperAdmin: { $ne: true } }).select('-passwordHash').sort({ createdAt: -1 }).lean().exec(); }
