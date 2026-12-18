@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Post, Req, Res, UseGuards } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { EmailCodeDto, EmailDto, PasscodeSigninDto, ResetPasswordDto, SetLoginPinDto, SigninDto, SignupDto } from './auth.dto.js';
+import { EmailCodeDto, EmailDto, PasscodeSigninDto, ResetPasswordDto, SetLoginPinDto, SetProfilePictureDto, SigninDto, SignupDto } from './auth.dto.js';
 import { AuthService } from './auth.service.js';
 import { OriginGuard } from './origin.guard.js';
 import { SessionGuard } from './session.guard.js';
@@ -42,6 +42,11 @@ export class AuthController {
   @Post('login-pin') @UseGuards(SessionGuard, OriginGuard)
   setLoginPin(@Req() request: Request & { user?: Parameters<UsersService['safe']>[0] }, @Body() body: SetLoginPinDto) {
     return this.auth.setLoginPin(String((request.user as any)._id), body.pin);
+  }
+  @Post('profile-picture') @UseGuards(SessionGuard, OriginGuard)
+  async setProfilePicture(@Req() request: Request & { user?: Parameters<UsersService['safe']>[0] }, @Body() body: SetProfilePictureDto) {
+    const user = await this.users.updateProfile(String((request.user as any)._id), { profilePictureUrl: body.profilePictureUrl.trim() });
+    return { user: user ? this.users.safe(user) : null };
   }
   @Post('signout') @UseGuards(OriginGuard)
   async signout(@Req() request: Request, @Res({ passthrough: true }) response: Response) {

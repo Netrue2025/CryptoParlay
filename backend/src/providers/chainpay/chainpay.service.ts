@@ -49,7 +49,7 @@ export class ChainPayService {
     const tokenContract = this.config.get<string>('TRON_USDT_CONTRACT')?.trim();
     const webhookSecret = this.config.get<string>('CHAINPAY_WEBHOOK_SECRET')?.trim();
     const liveEnabled = this.config.get<string>('CHAINPAY_LIVE_DEPOSITS_ENABLED') === 'true';
-    if (!liveEnabled) throw new BadGatewayException('Live ChainPay deposits are disabled for this prototype.');
+    if (!liveEnabled) throw new BadGatewayException('Live ChainPay deposits are disabled on this server.');
     if (!callbackUrl || !forwardAddress || !tokenContract || !webhookSecret) throw new BadGatewayException('ChainPay deposit configuration is incomplete.');
     let callback: URL;
     try { callback = new URL(callbackUrl); } catch { throw new BadGatewayException('ChainPay callback URL is invalid.'); }

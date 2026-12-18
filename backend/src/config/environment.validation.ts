@@ -19,7 +19,10 @@ export function validateEnvironment(config: Record<string, unknown>) {
   }
 
   const mode = config.DEPOSIT_PROVIDER_MODE;
-  if (mode !== undefined && !['disabled', 'mock', 'chainpay'].includes(String(mode))) throw new Error('DEPOSIT_PROVIDER_MODE must be disabled, mock, or chainpay.');
+  // Older deployments may still have the removed test value. Treat it as
+  // disabled so those deployments start safely without exposing test deposits.
+  if (mode === 'mock') config.DEPOSIT_PROVIDER_MODE = 'disabled';
+  else if (mode !== undefined && !['disabled', 'chainpay'].includes(String(mode))) throw new Error('DEPOSIT_PROVIDER_MODE must be disabled or chainpay.');
   const liveValue = config.CHAINPAY_LIVE_DEPOSITS_ENABLED;
   if (liveValue !== undefined && liveValue !== 'true' && liveValue !== 'false') throw new Error('CHAINPAY_LIVE_DEPOSITS_ENABLED must be exactly true or false.');
 

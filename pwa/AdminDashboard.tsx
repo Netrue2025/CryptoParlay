@@ -280,7 +280,9 @@ export function AdminDashboard() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("section") === "support" && can("support.manage")) setSection("support");
+    const target = params.get("section");
+    if (target === "support" && can("support.manage")) setSection("support");
+    if (target === "deposits" && can("deposits.manage")) setSection("deposits");
   }, [can]);
 
   useEffect(() => {

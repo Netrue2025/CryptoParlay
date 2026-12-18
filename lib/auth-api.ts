@@ -1,4 +1,4 @@
-export type AuthUser = { id: string; fullName: string; email: string; role: string };
+export type AuthUser = { id: string; fullName: string; email: string; profilePictureUrl?: string; role: string };
 
 function apiBase() {
   if (process.env.NODE_ENV === 'production') {

@@ -9,7 +9,7 @@ export class DepositAccount {
   createdAt?: Date;
   updatedAt?: Date;
   @Prop({ type: Types.ObjectId, required: true, index: true }) userId!: Types.ObjectId;
-  @Prop({ required: true, enum: ['mock', 'chainpay'] }) provider!: 'mock' | 'chainpay';
+  @Prop({ required: true, enum: ['chainpay'] }) provider!: 'chainpay';
   @Prop({ type: String, default: '' }) providerAddressId!: string;
   @Prop({ required: true, unique: true, index: true }) externalReference!: string;
   @Prop({ required: true, enum: ['USDT'] }) asset!: 'USDT';

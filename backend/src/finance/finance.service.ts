@@ -129,7 +129,13 @@ export class FinanceService {
     try {
       if (txid?.trim() && await this.audit.exists({ action: 'finance.deposit.txid_tombstone', targetId: txid.trim() }).exec()) throw new ConflictException('This transaction hash was already used and cannot be submitted again.');
       const created = await this.transactions.create({ userId: new Types.ObjectId(userId), type: 'deposit', amount, balanceType: 'trading', status: 'pending_review', ...(txid?.trim() ? { txid: txid.trim() } : {}), destinationAddress: selectedWallet.address.trim(), network: selectedWallet.network.trim() });
-      void this.notifications.notifyAdmins('Deposit submitted', `A user submitted a ${amount} USDT deposit for review.`, '/admin?section=deposits').catch(() => undefined);
+      const member = await this.users.findById(userId).select('fullName email').lean().exec().catch(() => null);
+      const memberLabel = member?.fullName || member?.email || 'A client';
+      const alert = `${memberLabel} submitted a ${amount} USDT deposit on ${selectedWallet.network} for admin review.`;
+      void Promise.all([
+        this.notifications.notifyAdmins('Deposit awaiting review', alert, '/admin?section=deposits'),
+        this.notifications.notifyUser(userId, 'Deposit request received', 'Your deposit request is pending admin review. We will notify you when it is approved or rejected.', 'deposit', '/dashboard?view=notifications'),
+      ]).catch((notificationError) => this.logger.warn(`Deposit notification could not be delivered: ${notificationError instanceof Error ? notificationError.message : 'unknown error'}`));
       return created;
     } catch (error) {
       if (typeof error === 'object' && error && 'code' in error && error.code === 11000) throw new ConflictException('This transaction hash has already been submitted.');
@@ -367,7 +373,7 @@ export class FinanceService {
               ? `Your ${transaction.amount} USD matured investment principal withdrawal was approved.`
               : `Your withdrawal was approved. ${transaction.amount} USDT was debited from your ${transaction.balanceType} balance, including a ${withdrawalFee} USDT charge; ${payoutAmount} USDT is the payout amount.`
         : `Your withdrawal was rejected. ${reason?.trim() || 'Please review the request details.'}`;
-      try { await this.notifications.notifyUser(String(transaction.userId), title, message, 'withdrawal'); }
+      try { await this.notifications.notifyUser(String(transaction.userId), title, message, transaction.type === 'deposit' ? 'deposit' : 'withdrawal'); }
       catch (error) { this.logger.error(`Transaction ${expectedType} notification could not be saved: ${error instanceof Error ? error.message : 'unknown error'}`); }
     }
     return reviewed;

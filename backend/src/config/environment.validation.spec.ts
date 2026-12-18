@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { validateEnvironment } from './environment.validation.js';
 import { TRON_MAINNET_USDT_CONTRACT } from '../deposits/tron-network.js';
 
-const base = { MONGODB_URI: 'mongodb://unit.test/db', RESEND_API_KEY: 'test', EMAIL_FROM: 'CryptoParlay <test@example.com>', FRONTEND_URL: 'http://localhost:3000', SESSION_SECRET: 's'.repeat(40), DEPOSIT_PROVIDER_MODE: 'mock', CHAINPAY_LIVE_DEPOSITS_ENABLED: 'false' };
+const base = { MONGODB_URI: 'mongodb://unit.test/db', RESEND_API_KEY: 'test', EMAIL_FROM: 'CryptoParlay <test@example.com>', FRONTEND_URL: 'http://localhost:3000', SESSION_SECRET: 's'.repeat(40), DEPOSIT_PROVIDER_MODE: 'disabled', CHAINPAY_LIVE_DEPOSITS_ENABLED: 'false' };
 const live = { ...base, DEPOSIT_PROVIDER_MODE: 'chainpay', CHAINPAY_LIVE_DEPOSITS_ENABLED: 'true', TRON_NETWORK: 'mainnet', TRON_USDT_CONTRACT: TRON_MAINNET_USDT_CONTRACT, CHAINPAY_CALLBACK_URL: 'https://api.example.com/api/webhooks/chainpay', CHAINPAY_FORWARD_ADDRESS: 'T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb', CHAINPAY_WEBHOOK_SECRET: 's'.repeat(40), TRONGRID_API_KEY: 'test-key', TRON_MIN_CONFIRMATIONS: '19' };
 
 describe('validateEnvironment deposit gates', () => {
-  it('allows mock mode without live provider credentials', () => { expect(validateEnvironment(base)).toBe(base); });
-  it('requires chainpay mode when live deposits are enabled', () => { expect(() => validateEnvironment({ ...live, DEPOSIT_PROVIDER_MODE: 'mock' })).toThrow(/DEPOSIT_PROVIDER_MODE=chainpay/); });
+  it('allows disabled deposits without live provider credentials', () => { expect(validateEnvironment(base)).toBe(base); });
+  it('safely disables the removed mock provider mode in old deployments', () => { expect(validateEnvironment({ ...base, DEPOSIT_PROVIDER_MODE: 'mock' })).toMatchObject({ DEPOSIT_PROVIDER_MODE: 'disabled' }); });
+  it('requires chainpay mode when live deposits are enabled', () => { expect(() => validateEnvironment({ ...live, DEPOSIT_PROVIDER_MODE: 'disabled' })).toThrow(/DEPOSIT_PROVIDER_MODE=chainpay/); });
   it('pins live USDT configuration to TRON mainnet and its official contract', () => {
     expect(validateEnvironment(live)).toBe(live);
     expect(() => validateEnvironment({ ...live, TRON_NETWORK: 'nile' })).toThrow(/mainnet only/);

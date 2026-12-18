@@ -75,27 +75,25 @@ Automated tests should mock Resend and Mongo models; no email or production data
 
 To enable browser push delivery, generate one VAPID key pair from the `backend` directory with `npx web-push generate-vapid-keys`. Set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` on the backend deployment (for example, `mailto:admin@your-domain.com` for the subject), then redeploy the backend. Keep the private key secret and reuse the same pair across deployments so existing browser subscriptions remain valid. Without these settings, the in-app inbox and admin broadcasts still work, but push subscription and device delivery stay disabled.
 
-## Deposit prototype
+## Deposit review and notifications
 
-The deposit prototype adds an authenticated `GET /wallet/deposit-address?asset=USDT&network=TRON` endpoint. It stores one permanent account per user, asset, and network. The frontend requests this endpoint with the existing CryptoParlay session cookie. The mock address begins `TEST-TRC20-` and is deliberately not a blockchain address.
+Manual deposits are configured in the admin dashboard. A user chooses an amount, receives the configured wallet address and network, and submits the request with an optional transaction hash. The request enters `pending_review`; an administrator can approve or reject it from the Deposits section. A successful approval credits the account according to the finance rules. New requests send a push alert to subscribed admins and an in-app/push receipt to the client. The client receives a second notification after approval or rejection.
 
-Set `DEPOSIT_PROVIDER_MODE=mock` and `NODE_ENV=development` locally to use the TEST simulator. The confirmed test ledger uses MongoDB Decimal128 values with six-decimal precision; pending, failed, invalid, and duplicate events do not increase the TEST balance. The TEST balance is separate from `User.tradingBalance`, referral funds, trade balances, and withdrawal requests. The mock event route is denied outside development mode.
-
-The old `POST /finance/deposits` and admin deposit approval route are disabled so no deposit path in this prototype can credit withdrawable balances. User withdrawals require a six-digit withdrawal PIN or a registered device passkey with user verification. PINs are Argon2id-hashed with persisted failed-attempt lockouts; passkey challenges are one-time and proofs expire after five minutes and are bound to the amount, wallet source, destination, and network. Biometric data stays on the user’s device; the backend stores the passkey public key. Passkeys require HTTPS in production and a matching `WEBAUTHN_RP_ID`; users can use the PIN when a device does not support passkeys. Do not send crypto to a TEST address.
+Admins enable push alerts from the Admin Console on each browser/device. Clients can enable alerts from the notification prompt or Dashboard > Notifications. Browser permission is required. Backend push delivery also requires `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT`; in-app notifications continue to be saved when push delivery is not configured.
 
 ### ChainPay configuration and release gate
 
 ChainPay has no documented sandbox/testnet. Keep `CHAINPAY_LIVE_DEPOSITS_ENABLED=false` during development; this leaves live address provisioning disabled. If a separately approved live integration is later enabled, configure all values below on the backend only and verify the flow with a controlled end-to-end transaction before accepting user funds:
 
 - `DEPOSIT_PROVIDER_MODE=chainpay`
-- `CHAINPAY_LIVE_DEPOSITS_ENABLED=true` (explicit live address provisioning gate; do not set for this prototype)
+- `CHAINPAY_LIVE_DEPOSITS_ENABLED=true` (explicit live address provisioning gate; keep false until live credentials and operations are ready)
 - `CHAINPAY_FORWARD_ADDRESS`: verified TRON address owned by CryptoParlay
 - `CHAINPAY_CALLBACK_URL`: public HTTPS URL ending in `/api/webhooks/chainpay`
 - `CHAINPAY_WEBHOOK_SECRET`: high-entropy value, at least 32 characters; added as the documented callback `token` query parameter server-side
 - `TRON_USDT_CONTRACT`: independently verified USDT TRC20 contract address
 - `CHAINPAY_API_KEY`: optional only if required by the ChainPay account/API plan
 
-The ChainPay adapter calls the published `POST /deposit-address` route and status/transactions routes. Provider callbacks are checked for the shared secret, expected asset/network/contract, a known CryptoParlay external reference, and a unique transaction hash plus status. **The worker does not run unless both `DEPOSIT_PROVIDER_MODE=chainpay` and `CHAINPAY_LIVE_DEPOSITS_ENABLED=true`; mock mode makes no provider or TRON requests.**
+The ChainPay adapter calls the published `POST /deposit-address` route and status/transactions routes. Provider callbacks are checked for the shared secret, expected asset/network/contract, a known CryptoParlay external reference, and a unique transaction hash plus status. **The worker does not run unless both `DEPOSIT_PROVIDER_MODE=chainpay` and `CHAINPAY_LIVE_DEPOSITS_ENABLED=true`.**
 
 #### Independent TRON verification and crediting
 
@@ -114,22 +112,7 @@ The authenticated admin review API is `GET /admin/deposit-events/review` and `PO
 
 ChainPay webhooks are unsigned. CryptoParlay validates the long random query token in constant time, stores only a selected/sanitized subset of the event, expects duplicate delivery, and deduplicates by transaction hash plus provider status. The callback contains its token in the URL: configure proxy, access log, trace, and monitoring redaction for query strings. Never put provider secrets in frontend environment variables.
 
-#### Mock data isolation and database safety
-
-Mock addresses now use the separate `test_deposit_accounts` collection. Mock activity uses `test_ledger_entries`, whose entries must carry `testOnly: true`. Neither mock flow writes `deposit_accounts`, `users`, `deposit_wallet_accounts`, `deposit_ledger_entries`, finance transactions, trades, or referral earnings. Existing mock rows in the older `deposit_accounts` collection are left untouched; new mock accounts are separate. The mock endpoint and address flow require `NODE_ENV=development` and `DEPOSIT_PROVIDER_MODE=mock`. Do not send crypto to a mock address.
-
-Unit tests use in-memory model/fetch mocks; they do not load `AppModule`, connect to MongoDB, or call ChainPay/TRON. No destructive database script, reset, migration, or seed is run by the test commands. Running the local mock API against the shared database will add records only to `test_deposit_accounts` and `test_ledger_entries`; it will not delete or overwrite existing production records, but these are still test records in the shared database and should be treated as such.
-
-Run the isolated verification tests and build with:
-
-```sh
-npm test -- --run src/wallet/wallet.service.spec.ts src/deposits/deposits.service.spec.ts src/deposits/tron-verification.service.spec.ts src/deposits/deposit-credit.service.spec.ts src/deposits/deposits.controller.spec.ts src/providers/chainpay/chainpay.service.spec.ts
-npm run build
-```
-
-Do not enable customer deposits or describe them as operational until production credentials and contract are independently validated, observed operationally, the deployment has verified replica-set transactions and indexes, real ChainPay/TRON contract response formats have been validated using controlled integration procedures, and the complete end-to-end reconciliation and ledger credit workflow has been reviewed. No real deposit withdrawals or trading use is included in this stage. Keep `DEPOSIT_PROVIDER_MODE=mock` and `CHAINPAY_LIVE_DEPOSITS_ENABLED=false` until explicit release approval.
-
-Users opt in from Dashboard → Notifications. Admin broadcasts use the Notifications section and require the `notifications.manage` permission. Approved or rejected deposit and withdrawal requests create an in-app notification and send a device push to subscribed users.
+Unit tests use in-memory model/fetch mocks; they do not load `AppModule`, connect to MongoDB, or call ChainPay/TRON. No destructive database script, reset, migration, or seed is run by test commands.
 
 ## Deposit pre-integration hardening
 
@@ -146,9 +129,7 @@ Mongoose `autoIndex` is disabled, so application startup does not create/drop in
 
 | Collection | Required indexes |
 | --- | --- |
-| `test_deposit_accounts` | unique `(userId, asset, network)`, unique `externalReference`, unique `depositAddress`, `userId` |
-| `test_ledger_entries` | unique `reference`, `(userId, createdAt)` |
-| `deposit_accounts` | unique `(userId, asset, network)`, unique `externalReference`, `userId` |
+| | `deposit_accounts` | unique `(userId, asset, network)`, unique `externalReference`, `userId` |
 | `provider_deposit_events` | unique `(providerTransactionId, providerStatus)`, `(userId, createdAt)`, `providerTransactionId`, `providerStatus`, `userId`, `status`, `nextAttemptAt` |
 | `deposit_ledger_entries` | unique `reference`, unique `transactionHash`, unique `depositEventId`, `(userId, createdAt)`, `userId` |
 | `deposit_wallet_accounts` | unique `(userId, asset, network)` |
@@ -156,5 +137,3 @@ Mongoose `autoIndex` is disabled, so application startup does not create/drop in
 | `deposit_security_events` | TTL `createdAt` (90 days), `(eventType, createdAt)` |
 
 Use `db.adminCommand({ hello: 1 })` to inspect whether the cluster reports replica-set/sharded transaction capability (`setName` or `msg: "isdbgrid"`). This is read-only but should be done through Atlas UI or an approved read-only connection; do not paste a database URI into shared logs. Successful crediting requires multi-document transactions. This task does not connect to MongoDB or create/alter indexes. Existing duplicate data may prevent unique index creation; resolve that only through a separately reviewed maintenance plan.
-
-Mock deposits remain gated to development and write only to `test_deposit_accounts` and `test_ledger_entries`; their unit flow does not call provider or blockchain services and cannot withdraw, trade, transfer, or generate referrals. Keep these settings unchanged locally: `DEPOSIT_PROVIDER_MODE=mock`, `CHAINPAY_LIVE_DEPOSITS_ENABLED=false`.

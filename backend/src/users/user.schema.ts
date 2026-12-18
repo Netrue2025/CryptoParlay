@@ -8,6 +8,7 @@ export class User {
   _id?: unknown;
   createdAt?: Date;
   @Prop({ required: true, trim: true, maxlength: 120 }) fullName!: string;
+  @Prop({ type: String, trim: true, maxlength: 2048, default: '' }) profilePictureUrl!: string;
   @Prop({ required: true, unique: true, lowercase: true, trim: true, index: true }) email!: string;
   @Prop({ required: true, select: false }) passwordHash!: string;
   @Prop({ type: String, select: false, default: null }) loginPasscodeHash?: string | null;

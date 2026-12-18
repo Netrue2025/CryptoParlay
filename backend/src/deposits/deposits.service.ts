@@ -65,7 +65,7 @@ export class DepositsService implements OnModuleInit, OnModuleDestroy {
   }
 
   onModuleInit() {
-    // Do not query providers or mutate reconciliation records in mock/disabled mode.
+    // Do not query providers or mutate reconciliation records while live ChainPay deposits are disabled.
     if (!this.isLiveChainPayEnabled()) return;
     this.retryTimer = setInterval(() => { void this.reconcilePending().catch(() => this.logger.error('Deposit reconciliation worker could not load its queue.')); }, 15_000);
     this.retryTimer.unref?.();

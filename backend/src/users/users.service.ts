@@ -38,7 +38,7 @@ export class UsersService {
   async updatePassword(userId: string, passwordHash: string) { return this.users.findByIdAndUpdate(userId, { passwordHash }, { new: true }).exec(); }
   listAll() { return this.users.find({}).select('-passwordHash').sort({ createdAt: -1 }).lean().exec(); }
   findByIdWithPassword(id: string) { return this.users.findById(id).select('+passwordHash').exec(); }
-  updateProfile(userId: string, updates: { fullName?: string; email?: string }) { return this.users.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).exec(); }
+  updateProfile(userId: string, updates: { fullName?: string; email?: string; profilePictureUrl?: string }) { return this.users.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).exec(); }
   setLoginPin(userId: string, loginPasscodeHash: string) { return this.users.updateOne({ _id: userId }, { $set: { loginPasscodeHash, loginPasscodeFailedAttempts: 0, loginPasscodeLockedUntil: null }, $unset: { withdrawalPinHash: 1, withdrawalPinFailedAttempts: 1, withdrawalPinLockedUntil: 1 } }).exec(); }
   updateAdminPermissions(userId: string, adminPermissions: string[]) { return this.users.findByIdAndUpdate(userId, { adminPermissions }, { new: true }).exec(); }
   updateAccountControls(userId: string, updates: { isDisabled?: boolean; withdrawalsDisabled?: boolean }) { return this.users.findByIdAndUpdate(userId, updates, { new: true }).exec(); }
@@ -51,5 +51,5 @@ export class UsersService {
     return this.users.findOneAndUpdate({ email }, { $set: { fullName: 'CryptoParlay Super Admin', email, passwordHash, role: 'admin', isEmailVerified: true, isSuperAdmin: true, adminPermissions, isDisabled: false, withdrawalsDisabled: false } }, { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true }).exec();
   }
   async delete(userId: string) { await this.users.findByIdAndDelete(userId).exec(); }
-  safe(user: UserDocument | User) { return { id: String((user as UserDocument)._id), fullName: user.fullName, email: user.email, role: user.role, isSuperAdmin: user.isSuperAdmin ?? false, adminPermissions: user.adminPermissions ?? [], isDisabled: user.isDisabled ?? false, withdrawalsDisabled: user.withdrawalsDisabled ?? false }; }
+  safe(user: UserDocument | User) { return { id: String((user as UserDocument)._id), fullName: user.fullName, email: user.email, profilePictureUrl: user.profilePictureUrl ?? '', role: user.role, isSuperAdmin: user.isSuperAdmin ?? false, adminPermissions: user.adminPermissions ?? [], isDisabled: user.isDisabled ?? false, withdrawalsDisabled: user.withdrawalsDisabled ?? false }; }
 }

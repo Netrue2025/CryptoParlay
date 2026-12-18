@@ -8,11 +8,10 @@ function apiBase() {
 }
 
 export type DepositDetails = {
-  mode: 'mock' | 'chainpay' | 'manual'; testOnly: boolean; liveDepositsDisabled: boolean;
+  mode: 'chainpay' | 'manual'; liveDepositsDisabled: boolean;
   depositNetwork?: string; depositInstructions?: string; minimumDeposit?: number;
   account: { asset: 'USDT'; network: string; protocol: string; address: string; externalReference: string; status: string; createdAt?: string };
-  testWallet: { asset: 'USDT'; network: 'TRON'; balance: string; withdrawable: false };
-  history: Array<{ id: string; amount: string; status: string; description: string; createdAt?: string; testOnly: boolean }>;
+  history: Array<{ id: string; amount: string; status: string; description: string; createdAt?: string }>;
 };
 
 export async function walletRequest<T>(path: string, method = 'GET', payload?: unknown): Promise<T> {

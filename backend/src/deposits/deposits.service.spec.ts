@@ -48,7 +48,7 @@ function setup(options: { live?: boolean; chainPayUnavailable?: boolean; tronUna
   const users = { find: vi.fn(() => ({ select() { return this; }, lean() { return this; }, exec: async () => [{ _id: account.userId, fullName: 'Test User', email: 'test@example.com' }] })) };
   const audit = { create: vi.fn(async () => []) };
   const configValues: Record<string, string> = {
-    DEPOSIT_PROVIDER_MODE: options.live === false ? 'mock' : 'chainpay',
+    DEPOSIT_PROVIDER_MODE: options.live === false ? 'disabled' : 'chainpay',
     CHAINPAY_LIVE_DEPOSITS_ENABLED: options.live === false ? 'false' : 'true',
     CHAINPAY_WEBHOOK_SECRET: 'x'.repeat(40), TRON_NETWORK: 'mainnet', TRON_USDT_CONTRACT: contract, TRON_MIN_CONFIRMATIONS: '19',
   };
@@ -74,7 +74,7 @@ describe('DepositsService', () => {
     expect(service.validSecret('x'.repeat(39))).toBe(false);
   });
 
-  it('refuses webhook processing and provider reconciliation while mock mode is active', async () => {
+  it('refuses webhook processing and provider reconciliation while live deposits are disabled', async () => {
     const { service, events, fetch } = setup({ live: false });
     expect(await service.acceptWebhook(validPayload)).toMatchObject({ accepted: false, reason: 'live_deposits_disabled' });
     expect(events.create).not.toHaveBeenCalled();
