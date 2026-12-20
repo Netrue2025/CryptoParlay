@@ -27,6 +27,12 @@ For production, set `ACCOUNT_API_URL` on the frontend deployment to the backend'
 
 Create an account with the sign-up form, verify the email address, then sign in to access the dashboard. Account, balance, and transaction data are loaded from the configured API.
 
+## Admin app
+
+Open `https://your-frontend.example.com/admin` using the deployed frontend domain and sign in with an admin account. On a supported browser, choose **Install admin app** in the admin console (or use the browser's Install app option) to add the admin PWA to the device. For a separately hosted admin PWA, set `NEXT_PUBLIC_ADMIN_PWA_URL` on the frontend deployment to its full `/admin` URL.
+
+Admins with wallet management access can add multiple deposit address and network pairs under **Wallets**. When a user continues to the deposit address step, the server randomly selects one configured pair and keeps it selected for that deposit request. The user submits the deposit to that address, and the deposit remains pending for admin review.
+
 The referral commission rates and membership thresholds are intentionally awaiting product values, as specified in the PRD. Wallet, chain, trading provider, and store credentials also require environment configuration before production use.
 
 ## Design palette
