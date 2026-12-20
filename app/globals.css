@@ -2087,3 +2087,30 @@ body{background:#F8FAFC;color:#1A202C}
 .dash-app[data-theme="dark"] .dash-wallet-next-unlock,.dash-app[data-theme="dark"] .dash-wallet-guidance{border-color:#2A405E;background:#1A2E49;color:#CAD4E2}
 .dash-app[data-theme="dark"] .dash-wallet-next-unlock b,.dash-app[data-theme="dark"] .dash-wallet-guidance strong{color:#EDF2F8}
 @media(max-width:600px){.dash-wallet-primary-actions,.dash-wallet-summary-grid{grid-template-columns:1fr}.dash-wallet-investment-card{padding:16px}.dash-wallet-investment-top>a{font-size:10px}.dash-wallet-investment-breakdown{gap:7px}.dash-wallet-investment-breakdown>span{padding:10px}.dash-wallet-investment-breakdown b{font-size:14px}.dash-wallet-next-unlock{align-items:flex-start;flex-wrap:wrap}.dash-wallet-next-unlock b{width:100%;margin-left:22px;text-align:left}.dash-wallet-guidance{align-items:flex-start;flex-wrap:wrap}.dash-wallet-guidance>a{margin-left:45px}}
+.dash-app .dash-balance-actions{align-items:center;gap:7px;margin-top:10px}
+.dash-app .dash-balance-actions>a{min-height:32px;padding:0 11px;border:1px solid #FFFFFFB8!important;border-radius:10px!important;background:linear-gradient(135deg,#FFFFFFC7,#E8EEF5B8)!important;color:#45576D!important;box-shadow:0 4px 12px #3341550D,inset 0 1px #FFFFFFD9!important;font-size:11px;font-weight:700}
+.dash-app .dash-balance-actions>a:first-child{background:linear-gradient(135deg,#FFF4CFE0,#F1DCA9B8)!important;color:#665321!important;border-color:#FFFFFFC7!important}
+.dash-app .dash-balance-actions>a:hover{transform:translateY(-1px);filter:brightness(1.02)}
+.dash-app .dash-mobile-balance-actions{display:flex!important;align-items:center;justify-content:flex-start;gap:7px;margin-top:8px!important}
+.dash-app .dash-mobile-balance-actions>a{min-width:0!important;min-height:31px!important;padding:0 10px!important;border:1px solid #FFFFFFC7!important;border-radius:10px!important;background:linear-gradient(135deg,#FFF4CFE0,#F1DCA9B8)!important;color:#665321!important;box-shadow:0 4px 12px #3341550C,inset 0 1px #FFFFFFE0!important;font-size:10px!important;font-weight:700!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.dash-app .dash-mobile-balance-actions>a+a{background:linear-gradient(135deg,#FFFFFFD1,#DFE8F2C4)!important;color:#45576D!important}
+.dash-app .dash-mobile-balance-actions svg{width:13px;height:13px}
+.dash-app .dash-mobile-summary{gap:7px}
+.dash-app .dash-mobile-summary>a{gap:3px;min-height:0;padding:9px 10px!important;border-radius:14px!important}
+.dash-app .dash-mobile-summary-icon{top:9px;right:10px}
+.dash-app .dash-mobile-summary-icon svg{width:14px;height:14px}
+.dash-app .dash-mobile-summary small{padding-right:20px;font-size:9px;line-height:1.25}
+.dash-app .dash-mobile-summary strong{font-size:14px!important;line-height:1.2}
+.dash-app .dash-mobile-summary-action{margin-top:0;font-size:9px}
+.dash-wallet-primary-action,.dash-wallet-secondary-action{min-height:60px;padding:10px 12px;grid-template-columns:35px minmax(0,1fr) 16px;gap:2px 9px;border-radius:14px}
+.dash-wallet-primary-action>span:first-child,.dash-wallet-secondary-action>span:first-child{width:35px;height:35px;border-radius:11px}
+.dash-wallet-primary-action>b,.dash-wallet-secondary-action>b{font-size:12px}
+.dash-wallet-primary-action>small,.dash-wallet-secondary-action>small{font-size:10px}
+.dash-wallet-summary-card{gap:9px;padding:11px 12px;border-radius:13px}
+.dash-wallet-summary-icon{width:33px;height:33px;border-radius:10px}
+.dash-wallet-summary-card strong{font-size:16px}
+.dash-wallet-summary-card a{font-size:9px}
+.dash-app[data-theme="dark"] .dash-balance-actions>a,.dash-app[data-theme="dark"] .dash-mobile-balance-actions>a{border-color:#536681A8!important;background:linear-gradient(135deg,#253A56D9,#1B2D47C9)!important;color:#E4ECF5!important;box-shadow:0 4px 12px #02091424,inset 0 1px #FFFFFF12!important}
+.dash-app[data-theme="dark"] .dash-balance-actions>a:first-child,.dash-app[data-theme="dark"] .dash-mobile-balance-actions>a:first-child{border-color:#8B7747A6!important;background:linear-gradient(135deg,#665834D9,#4B432FC9)!important;color:#F4E7B9!important}
+.dash-app[data-theme="dark"] .dash-mobile-balance-actions>a+a{background:linear-gradient(135deg,#253A56D9,#1B2D47C9)!important;color:#E4ECF5!important}
+@media(max-width:600px){.dash-wallet-primary-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dash-wallet-primary-action,.dash-wallet-secondary-action{padding:9px;grid-template-columns:31px minmax(0,1fr) 13px;gap:2px 7px}.dash-wallet-primary-action>span:first-child,.dash-wallet-secondary-action>span:first-child{width:31px;height:31px}.dash-wallet-primary-action>small,.dash-wallet-secondary-action>small{font-size:9px}.dash-wallet-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dash-wallet-summary-card{align-items:flex-start;flex-direction:column;gap:7px;padding:10px}.dash-wallet-summary-card strong{font-size:15px}}
