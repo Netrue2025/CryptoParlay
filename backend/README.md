@@ -36,7 +36,7 @@ Add these variables to the backend service in Railway (do not upload `.env`):
 - `FRONTEND_URL`: exact public frontend origin, for example `https://your-frontend.up.railway.app` (no path or trailing slash).
 - `SESSION_SECRET`: a unique random secret of at least 32 characters.
 - `WEBAUTHN_RP_ID` (optional): the frontend hostname used for passkeys, such as `your-frontend-host.example`. If omitted, the backend uses the hostname from the first `FRONTEND_URL` origin. It must match the frontend host users visit.
-- `SUPER_ADMIN_EMAIL` and `SUPER_ADMIN_PASSWORD`: environment-controlled super-admin login. Use a dedicated email and a unique password of at least 12 characters. The backend seeds this account at startup; keep these values private and redeploy the backend after changing them.
+- `SUPER_ADMIN_EMAIL` and `SUPER_ADMIN_PASSWORD`: environment-controlled super-admin login. Sign in with this exact email and case-sensitive password. Use a dedicated email and a unique password of at least 12 characters. The backend seeds this account at startup; its logs confirm when the account is synchronized. Keep these values private and redeploy the backend after changing them.
 - `NODE_ENV`: `production`.
 - `SESSION_SAME_SITE`: `none` when the frontend and API are on different sites; use HTTPS. `lax` is suitable when both are same-site.
 

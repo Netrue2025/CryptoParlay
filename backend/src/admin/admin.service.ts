@@ -48,6 +48,7 @@ export class AdminService implements OnModuleInit {
     const passwordHash = await argon2.hash(password, { type: argon2.argon2id });
     await this.users.upsertSuperAdmin(email, passwordHash, [...ADMIN_PERMISSION_CODES]);
     this.superAdminConfigured = true;
+    this.logger.log('Super-admin account synchronized from backend environment credentials.');
   }
   async signin(emailInput: string, password: string) {
     const user = await this.users.findByEmail(emailInput.trim().toLowerCase(), true);
