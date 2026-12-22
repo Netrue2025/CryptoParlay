@@ -22,6 +22,7 @@ export function DepositView({ userId }: { userId: string }) {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [submittedDepositId, setSubmittedDepositId] = useState('');
   const draftKey = userId ? `cryptoparley.deposit-draft.${userId}` : '';
 
   const saveDraft = (draft: DepositDraft) => { if (draftKey) try { window.localStorage.setItem(draftKey, JSON.stringify(draft)); } catch { /* Form remains available for this session. */ } };
@@ -86,7 +87,8 @@ export function DepositView({ userId }: { userId: string }) {
     setBusy(true); setError('');
     try {
       if (details.mode === 'manual') {
-        await financeRequest('deposits', 'POST', { amount: Number(amount), destinationAddress: details.account.address, network: details.depositNetwork, ...(txid.trim() ? { txid: txid.trim() } : {}) });
+        const created = await financeRequest<{ id?: string; _id?: string }>('deposits', 'POST', { amount: Number(amount), destinationAddress: details.account.address, network: details.depositNetwork, ...(txid.trim() ? { txid: txid.trim() } : {}) });
+        setSubmittedDepositId(created.id ?? created._id ?? '');
       }
       clearDraft(); setSubmitted(true); setTxid(''); await refresh();
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not submit this deposit.'); }
@@ -96,13 +98,13 @@ export function DepositView({ userId }: { userId: string }) {
   async function cancelDeposit(id: string) {
     if (!window.confirm('Cancel this deposit request? Only cancel if you have not sent the funds. If you already sent them, contact support.')) return;
     setCancellingId(id); setError('');
-    try { await financeRequest(`deposits/${encodeURIComponent(id)}`, 'DELETE'); await refresh(); }
+    try { await financeRequest(`deposits/${encodeURIComponent(id)}`, 'DELETE'); setSubmitted(false); setSubmittedDepositId(''); setStep('address'); await refresh(); }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not cancel this deposit request.'); }
     finally { setCancellingId(''); }
   }
 
   const history = details?.history ?? [];
-  if (submitted) return <AuthSuccess pageClassName="dash-deposit-success-page" title="Deposit submitted" description={`${numberFormat.format(Number(amount))} USDT ${details?.mode === 'manual' ? 'is awaiting admin review. We will notify you when it is approved or rejected.' : 'will appear in your deposit history after the network confirms the transfer.'}`} action="View deposit status" onContinue={() => { setSubmitted(false); setStep('address'); window.setTimeout(() => document.getElementById('deposit-history-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); }} />;
+  if (submitted) return <AuthSuccess pageClassName="dash-deposit-success-page" title="Deposit submitted" description={`${numberFormat.format(Number(amount))} USDT ${details?.mode === 'manual' ? 'is awaiting admin review. We will notify you when it is approved or rejected.' : 'will appear in your deposit history after the network confirms the transfer.'}`} action="View deposit status" onContinue={() => { setSubmitted(false); setStep('address'); window.setTimeout(() => document.getElementById('deposit-history-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); }} secondaryAction={submittedDepositId ? (cancellingId ? 'Cancelling…' : 'Cancel deposit request') : undefined} onSecondary={() => { if (submittedDepositId) void cancelDeposit(submittedDepositId); }} secondaryDisabled={Boolean(cancellingId)} error={error} />;
 
   return <section className="dash-deposit-page">
     <a className="dash-deposit-back" href="/dashboard?view=wallet"><ArrowLeft size={17} /> Back to wallet</a>

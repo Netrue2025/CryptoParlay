@@ -5,7 +5,7 @@ import {
   CircleHelp, Crown, Gem, Headphones, Home, LogOut, Medal, Menu, ReceiptText, ScrollText, Settings, ShieldCheck, CalendarDays,
   Sparkles, Users, Wallet, WalletCards, X, Zap, User, Plus, Link2, Share2, UserPlus, Coins, Repeat2,
 } from "lucide-react";
-import { type MouseEvent as ReactMouseEvent, useEffect, useRef, useState } from "react";
+import { type MouseEvent as ReactMouseEvent, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { BtcMarketChart } from "../components/BtcMarketChart";
@@ -77,17 +77,16 @@ function BalanceLockInfo({ days = 60 }: { days?: number }) {
   return <span className="dash-balance-lock-info" onMouseEnter={show} onMouseLeave={() => setOpen(false)} onFocus={show} onBlur={() => setOpen(false)}><button ref={buttonRef} type="button" aria-label="About the investment lock" aria-expanded={open} onClick={() => open ? setOpen(false) : show()}><LockKeyhole size={14} /></button>{open && <span role="tooltip" style={{ left: position.left, top: position.top }}>Principal returns from a trade enter the account-wide {days}-day withdrawal lock. Locked main-balance funds remain available to join trades and become withdrawable after the lock matures.</span>}</span>;
 }
 
-function TradeSessionCard() {
+function TradeSessionCard({ onJoinLiveTrade }: { onJoinLiveTrade: (trade: CopyTradeSignal) => void }) {
   const [dashboard, setDashboard] = useState<TradeDashboard>({ openTrades: [], nextTrade: null, positions: [], withdrawalSettings: { withdrawalDays: [1, 3, 5], withdrawalWindowStart: "09:00", withdrawalWindowEnd: "17:00", withdrawalTimezone: "Africa/Lagos" } });
   useEffect(() => { let active = true; const load = () => tradeRequest<TradeDashboard>("me").then((data) => { if (active) setDashboard(data); }).catch(() => undefined); void load(); const timer = window.setInterval(load, 30_000); return () => { active = false; window.clearInterval(timer); }; }, []);
   const live = dashboard.openTrades[0];
   const next = dashboard.nextTrade;
   const date = (value?: string) => { if (!value) return "Time to be announced"; const parsed = new Date(value); return Number.isNaN(parsed.getTime()) ? "Time to be announced" : parsed.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); };
-  return <article className={`dash-trading-info ${live ? "live" : "upcoming"}`}>
-    <div className="dash-trading-info-icon"><CalendarDays size={20} /></div>
-    <div className="dash-trading-info-copy"><span>{live ? "Trading now" : "Next Trading Session"}</span><strong>{live ? `${live.title} | ${live.pair}` : next ? `${next.title} | ${next.pair}` : "No session scheduled"}</strong><small>{live ? `Live | ${live.roiPercent}% ROI | ${formatLockTerm(live.lockDays)} term` : next ? `${date(next.startsAt)}${next.endsAt ? ` - ${date(next.endsAt)}` : ""}` : "Check back for the next scheduled trade."}</small></div>
-    <span className={`dash-trading-info-status ${live ? "live" : "upcoming"}`}><i />{live ? "Live" : next ? "Upcoming" : "Info"}</span>
-  </article>;
+  const cardContent = <><span className="dash-trading-info-icon"><CalendarDays size={20} /></span><span className="dash-trading-info-copy"><span>{live ? "Trading now · Join this trade" : "Next Trading Session"}</span><strong>{live ? `${live.title} | ${live.pair}` : next ? `${next.title} | ${next.pair}` : "No session scheduled"}</strong><small>{live ? `Live | ${live.roiPercent}% ROI | ${formatLockTerm(live.lockDays)} term` : next ? `${date(next.startsAt)}${next.endsAt ? ` - ${date(next.endsAt)}` : ""}` : "Check back for the next scheduled trade."}</small></span><span className={`dash-trading-info-status ${live ? "live" : "upcoming"}`}><i />{live ? "Live" : next ? "Upcoming" : "Info"}</span></>;
+  return live
+    ? <button type="button" className="dash-trading-info live" onClick={() => onJoinLiveTrade(live)} aria-label={`Join live trade ${live.title}, ${live.pair}`}>{cardContent}</button>
+    : <article className="dash-trading-info upcoming">{cardContent}</article>;
 }
 
 function ActivityList({ transactions = [] }: { transactions?: FinanceTransaction[] }) {
@@ -99,9 +98,9 @@ function ActivityList({ transactions = [] }: { transactions?: FinanceTransaction
   </div>)}</div>;
 }
 
-function Overview({ email, name, profilePictureUrl, finance, onBalanceUpdated, onMore }: { email: string; name: string; profilePictureUrl: string; finance: FinanceSummary; onBalanceUpdated: () => void; onMore: () => void }) {
+function Overview({ email, name, profilePictureUrl, finance, onBalanceUpdated, onMore, onJoinLiveTrade }: { email: string; name: string; profilePictureUrl: string; finance: FinanceSummary; onBalanceUpdated: () => void; onMore: () => void; onJoinLiveTrade: (trade: CopyTradeSignal) => void }) {
   return <>
-    <MobileHome email={email} name={name} profilePictureUrl={profilePictureUrl} finance={finance} onBalanceUpdated={onBalanceUpdated} onMore={onMore} />
+    <MobileHome email={email} name={name} profilePictureUrl={profilePictureUrl} finance={finance} onBalanceUpdated={onBalanceUpdated} onMore={onMore} onJoinLiveTrade={onJoinLiveTrade} />
     <div className="dash-desktop-overview">
     <PageHeading title="Your overview" subtitle="A quick look at your wallet and trading activity." />
     <section className="dash-stat-grid" aria-label="Account summary">
@@ -111,7 +110,7 @@ function Overview({ email, name, profilePictureUrl, finance, onBalanceUpdated, o
       <article className="dash-stat-card"><span className="dash-stat-icon violet"><Award size={19} /></span><small>Membership level</small><strong>{finance.membership?.level ?? "Blue"}</strong><span className="dash-stat-caption">Your current level</span><a href="/dashboard?view=levels">View level <ArrowRight size={14} /></a></article>
     </section>
 
-    <TradeSessionCard />
+    <TradeSessionCard onJoinLiveTrade={onJoinLiveTrade} />
 
     <section className="dash-content-grid">
       <article className="dash-panel dash-activity-panel"><div className="dash-panel-heading"><div><h2>Recent activity</h2><p>Latest wallet updates</p></div><a href="/dashboard?view=transactions">All activity <ArrowRight size={15} /></a></div><ActivityList transactions={finance.transactions.slice(0, 3)} /></article>
@@ -125,7 +124,7 @@ function Overview({ email, name, profilePictureUrl, finance, onBalanceUpdated, o
   </>;
 }
 
-function MobileHome({ email, name, profilePictureUrl, finance, onBalanceUpdated, onMore }: { email: string; name: string; profilePictureUrl: string; finance: FinanceSummary; onBalanceUpdated: () => void; onMore: () => void }) {
+function MobileHome({ email, name, profilePictureUrl, finance, onBalanceUpdated, onMore, onJoinLiveTrade }: { email: string; name: string; profilePictureUrl: string; finance: FinanceSummary; onBalanceUpdated: () => void; onMore: () => void; onJoinLiveTrade: (trade: CopyTradeSignal) => void }) {
   const firstName = name.split(/\s+/)[0] || email.split("@")[0]?.split(/[._-]/)[0] || "there";
   const initials = firstName.slice(0, 1).toUpperCase();
   const timeAgo = (value?: string) => {
@@ -151,7 +150,7 @@ function MobileHome({ email, name, profilePictureUrl, finance, onBalanceUpdated,
       <small className={`dash-daily-pnl ${(dailyPnl ?? 0) >= 0 ? "positive" : "negative"}`}><span aria-hidden="true">{dailyPnl >= 0 ? "▲" : "▼"}</span> {pnlPercent === null ? money(Math.abs(dailyPnl)) : `${dailyPnl >= 0 ? "+" : "−"}${pnlPercent.toFixed(1)}%`}</small>
       <div className="dash-mobile-balance-actions"><a href="/dashboard?view=deposit"><Plus size={15}/>Deposit</a><a href="/dashboard?view=withdraw&wallet=trading"><ArrowUpRight size={15}/>Withdraw</a></div>
     </article>
-    <TradeSessionCard />
+    <TradeSessionCard onJoinLiveTrade={onJoinLiveTrade} />
     <nav className="dash-mobile-quick-actions" aria-label="Quick actions"><a href="/dashboard?view=trading"><span><ArrowLeftRight size={24} /></span>Trade</a><a href="/dashboard?view=referrals"><span><Gift size={24} /></span>Earn</a><button type="button" onClick={onMore}><span><Ellipsis size={25} /></span>More</button></nav>
     <div className="dash-mobile-summary">
       <a href="/dashboard?view=referrals" className="dash-mobile-balance-summary"><span className="dash-mobile-summary-icon"><Users size={17} /></span><small>Referral earnings</small><strong><BalanceAmount amount={finance.balances.availableReferral} /></strong><span className="dash-mobile-summary-action">View referral <ArrowRight size={13}/></span></a>
@@ -190,7 +189,7 @@ function MarketsView({ balance, onBalanceUpdated }: { balance: number; onBalance
   return <><PageHeading title="Markets" subtitle="Live crypto prices and market movement." /><BtcMarketChart availableBalance={balance} onBalanceUpdated={onBalanceUpdated} /></>;
 }
 
-function TradingView({ balance, onBalanceUpdated }: { balance: number; onBalanceUpdated: () => void }) {
+function TradingView({ balance, onBalanceUpdated, initialTradeToJoin, onJoinRequestHandled }: { balance: number; onBalanceUpdated: () => void; initialTradeToJoin: CopyTradeSignal | null; onJoinRequestHandled: () => void }) {
   const [dashboard, setDashboard] = useState<TradeDashboard>({ openTrades: [], nextTrade: null, positions: [], withdrawalSettings: { withdrawalDays: [1, 3, 5], withdrawalWindowStart: "09:00", withdrawalWindowEnd: "17:00", withdrawalTimezone: "Africa/Lagos" } });
   const [pendingTrade, setPendingTrade] = useState<CopyTradeSignal | null>(null);
   const [loading, setLoading] = useState(true);
@@ -199,6 +198,12 @@ function TradingView({ balance, onBalanceUpdated }: { balance: number; onBalance
   const [notice, setNotice] = useState("");
   const refresh = async () => { try { setDashboard(await tradeRequest<TradeDashboard>("me")); setError(""); } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not load copy trades."); } finally { setLoading(false); } };
   useEffect(() => { void refresh(); const timer = window.setInterval(() => void refresh(), 30_000); return () => window.clearInterval(timer); }, []);
+  useEffect(() => {
+    if (!initialTradeToJoin || loading) return;
+    const liveTrade = dashboard.openTrades.find((trade) => trade.id === initialTradeToJoin.id);
+    if (liveTrade) setPendingTrade(liveTrade);
+    onJoinRequestHandled();
+  }, [initialTradeToJoin, dashboard.openTrades, loading, onJoinRequestHandled]);
   const moneyValue = (value: number) => `$${Number(value || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 8 })}`;
   const dateValue = (value: string) => new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
   const perform = async (key: string, action: () => Promise<unknown>, success: string) => {
@@ -409,6 +414,7 @@ export function Dashboard({ initialView = "overview" }: { initialView?: string }
   const [finance, setFinance] = useState<FinanceSummary>(emptyFinance);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [active, setActive] = useState(() => normalizeView(initialView));
+  const [joinTradeRequest, setJoinTradeRequest] = useState<CopyTradeSignal | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const [withdrawalSecurity, setWithdrawalSecurity] = useState<WithdrawalSecurityStatus | null>(null);
   const [dashTheme, setDashTheme] = useState<"light" | "dark">("light");
@@ -443,6 +449,13 @@ export function Dashboard({ initialView = "overview" }: { initialView?: string }
     setMobileOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+  const clearJoinTradeRequest = useCallback(() => setJoinTradeRequest(null), []);
+  const openLiveTrade = useCallback((trade: CopyTradeSignal) => {
+    setJoinTradeRequest(trade);
+    setActive("trading");
+    window.history.pushState(null, "", "/dashboard?view=trading");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -520,7 +533,7 @@ export function Dashboard({ initialView = "overview" }: { initialView?: string }
   }
   if (!ready) return <AppPreloader label="Loading your account..." />;
   const refreshFinance = () => { void financeRequest<FinanceSummary>("me").then(setFinance).catch(() => undefined); };
-  const activeContent = active === "wallet" ? <WalletView finance={finance} /> : active === "markets" ? <MarketsView balance={finance.balances.availableTrading} onBalanceUpdated={refreshFinance} /> : active === "deposit" ? <DepositView userId={userId} /> : active === "withdraw" ? <WithdrawalView /> : active === "notifications" ? <NotificationsPage /> : active === "trading" ? <TradingView balance={finance.balances.availableTrading} onBalanceUpdated={refreshFinance} /> : active === "referrals" ? <ReferralsView balance={finance.balances.referral} /> : active === "levels" ? <LevelsView /> : active === "transactions" ? <TransactionsView finance={finance} /> : active === "settings" ? <SettingsView email={email} name={userName} profilePictureUrl={profilePictureUrl} onProfilePictureUpdated={setProfilePictureUrl} onSignOut={signOut} /> : active === "help" ? <HelpView /> : <Overview email={email} name={userName} profilePictureUrl={profilePictureUrl} finance={finance} onBalanceUpdated={refreshFinance} onMore={() => setMobileOpen(true)} />;
+  const activeContent = active === "wallet" ? <WalletView finance={finance} /> : active === "markets" ? <MarketsView balance={finance.balances.availableTrading} onBalanceUpdated={refreshFinance} /> : active === "deposit" ? <DepositView userId={userId} /> : active === "withdraw" ? <WithdrawalView /> : active === "notifications" ? <NotificationsPage /> : active === "trading" ? <TradingView balance={finance.balances.availableTrading} onBalanceUpdated={refreshFinance} initialTradeToJoin={joinTradeRequest} onJoinRequestHandled={clearJoinTradeRequest} /> : active === "referrals" ? <ReferralsView balance={finance.balances.referral} /> : active === "levels" ? <LevelsView /> : active === "transactions" ? <TransactionsView finance={finance} /> : active === "settings" ? <SettingsView email={email} name={userName} profilePictureUrl={profilePictureUrl} onProfilePictureUpdated={setProfilePictureUrl} onSignOut={signOut} /> : active === "help" ? <HelpView /> : <Overview email={email} name={userName} profilePictureUrl={profilePictureUrl} finance={finance} onBalanceUpdated={refreshFinance} onMore={() => setMobileOpen(true)} onJoinLiveTrade={openLiveTrade} />;
   const initials = userName ? userName.slice(0, 1).toUpperCase() : email ? email.slice(0, 1).toUpperCase() : "U";
   return <NotificationProvider><div className="dash-app" data-theme={dashTheme} onClick={navigateWithinDashboard}>
     {withdrawalSecurity && !withdrawalSecurity.configured && <WithdrawalSecurityPrompt onComplete={(status) => { setWithdrawalSecurity(status); saveQuickLoginSettings(email, status); }} />}
