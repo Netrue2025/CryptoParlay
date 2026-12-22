@@ -11,7 +11,7 @@ export type DepositDetails = {
   mode: 'chainpay' | 'manual'; liveDepositsDisabled: boolean;
   depositNetwork?: string; depositInstructions?: string; minimumDeposit?: number;
   account: { asset: 'USDT'; network: string; protocol: string; address: string; externalReference: string; status: string; createdAt?: string };
-  history: Array<{ id: string; amount: string; status: string; description: string; createdAt?: string }>;
+  history: Array<{ id: string; amount: string; status: string; description: string; createdAt?: string; cancelledAt?: string }>;
 };
 
 export async function walletRequest<T>(path: string, method = 'GET', payload?: unknown): Promise<T> {

@@ -20,6 +20,7 @@ export async function financeRequest<T>(path: string, method = 'GET', payload?: 
 export function financeStatusTone(status: string): 'review' | 'approved' | 'rejected' | 'neutral' {
   if (status === 'approved') return 'approved';
   if (status === 'rejected') return 'rejected';
+  if (status === 'cancelled') return 'neutral';
   if (status === 'network_confirmation' || status === 'pending_review') return 'review';
   return 'neutral';
 }

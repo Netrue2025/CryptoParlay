@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, Clipboard, Info, LoaderCircle, QrCode, Wallet } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Clipboard, Info, LoaderCircle, QrCode, Wallet, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { DepositDetails, walletRequest } from '../lib/wallet-api';
 import { financeRequest } from '../lib/finance-api';
@@ -18,6 +18,7 @@ export function DepositView({ userId }: { userId: string }) {
   const [txid, setTxid] = useState('');
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [cancellingId, setCancellingId] = useState('');
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -92,6 +93,14 @@ export function DepositView({ userId }: { userId: string }) {
     finally { setBusy(false); }
   }
 
+  async function cancelDeposit(id: string) {
+    if (!window.confirm('Cancel this deposit request? Only cancel if you have not sent the funds. If you already sent them, contact support.')) return;
+    setCancellingId(id); setError('');
+    try { await financeRequest(`deposits/${encodeURIComponent(id)}`, 'DELETE'); await refresh(); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not cancel this deposit request.'); }
+    finally { setCancellingId(''); }
+  }
+
   const history = details?.history ?? [];
   if (submitted) return <AuthSuccess pageClassName="dash-deposit-success-page" title="Deposit submitted" description={`${numberFormat.format(Number(amount))} USDT ${details?.mode === 'manual' ? 'is awaiting admin review. We will notify you when it is approved or rejected.' : 'will appear in your deposit history after the network confirms the transfer.'}`} action="View deposit status" onContinue={() => { setSubmitted(false); setStep('address'); window.setTimeout(() => document.getElementById('deposit-history-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); }} />;
 
@@ -123,7 +132,7 @@ export function DepositView({ userId }: { userId: string }) {
           </> : <div className="dash-deposit-loading"><LoaderCircle className="admin-loading-orbit" size={21}/> Loading deposit details…</div>}
         </article>
         {error && <p className="dash-deposit-error" role="alert">{error}</p>}
-        <article id="deposit-history-section" className="dash-panel dash-deposit-panel"><div className="dash-panel-heading"><div><h2>Deposit history</h2><p>Track submitted deposits and their review status.</p></div></div>{history.length ? history.map((item) => <div className="dash-activity-row" key={item.id}><span className={`dash-activity-icon ${item.status === 'confirmed' || item.status === 'approved' ? 'in' : ''}`}><ArrowLeft size={17}/></span><span className="dash-activity-main"><b>{numberFormat.format(Number(item.amount))} USDT deposit</b><small>{item.description}</small></span><span className="dash-activity-amount"><b className={`dash-status-label ${item.status === 'confirmed' || item.status === 'approved' ? 'approved' : item.status === 'failed' || item.status === 'rejected' || item.status === 'reconciliation_failed' ? 'rejected' : 'review'}`}>{item.status.replaceAll('_', ' ')}</b><small>{item.createdAt ? new Date(item.createdAt).toLocaleDateString() : ''}</small></span></div>) : <p className="dash-deposit-helper">No deposits yet.</p>}</article>
+        <article id="deposit-history-section" className="dash-panel dash-deposit-panel"><div className="dash-panel-heading"><div><h2>Deposit history</h2><p>Track submitted deposits and their review status.</p></div></div>{history.length ? history.map((item) => <div className="dash-activity-row" key={item.id}><span className={`dash-activity-icon ${item.status === 'confirmed' || item.status === 'approved' ? 'in' : ''}`}><ArrowLeft size={17}/></span><span className="dash-activity-main"><b>{numberFormat.format(Number(item.amount))} USDT deposit</b><small>{item.description}</small></span><span className="dash-activity-amount"><b className={`dash-status-label ${item.status === 'confirmed' || item.status === 'approved' ? 'approved' : item.status === 'failed' || item.status === 'rejected' || item.status === 'reconciliation_failed' ? 'rejected' : item.status === 'cancelled' ? 'neutral' : 'review'}`}>{item.status.replaceAll('_', ' ')}</b><small>{item.createdAt ? new Date(item.createdAt).toLocaleDateString() : ''}</small>{item.status === 'pending_review' && <button className="dash-deposit-cancel" type="button" onClick={() => void cancelDeposit(item.id)} disabled={Boolean(cancellingId)}>{cancellingId === item.id ? <LoaderCircle size={13} className="admin-loading-orbit"/> : <X size={13}/>} Cancel request</button>}</span></div>) : <p className="dash-deposit-helper">No deposits yet.</p>}</article>
       </>}
     </div>
     <aside className="dash-panel dash-deposit-status"><span className="dash-overline">DEPOSIT PROGRESS</span><h2>{step === 'amount' ? 'Three simple steps' : 'Request status'}</h2><div className="dash-deposit-timeline"><div className={step === 'amount' ? 'current' : 'completed'}><i>{step === 'amount' ? '1' : <Check size={13}/>}</i><span><strong>Choose amount</strong><small>Enter the USDT amount you plan to add.</small></span></div><div className={step === 'address' ? 'current' : ''}><i>2</i><span><strong>Send USDT</strong><small>Use the address and network shown.</small></span></div><div><i>3</i><span><strong>{details?.mode === 'manual' ? 'Admin review' : 'Network confirmation'}</strong><small>{details?.mode === 'manual' ? 'We will notify you when your request is reviewed.' : 'Funds appear after the provider confirms transfer.'}</small></span></div></div></aside>

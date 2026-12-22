@@ -14,6 +14,7 @@ export class FinanceController {
   @Get('settings') settings() { return this.finance.publicSettings(); }
   @Get('me') @UseGuards(SessionGuard) me(@Req() req: Request & { user?: User }) { return this.finance.summary(String(req.user!._id)); }
   @Post('deposits') @UseGuards(OriginGuard, SessionGuard) deposit(@Req() req: Request & { user?: User }, @Body() body: DepositRequestDto) { return this.finance.requestDeposit(String(req.user!._id), body.amount, body.txid, body.destinationAddress, body.network); }
+  @Delete('deposits/:id') @UseGuards(OriginGuard, SessionGuard) cancelDeposit(@Req() req: Request & { user?: User }, @Param('id') id: string) { return this.finance.cancelDeposit(String(req.user!._id), id); }
   @Post('withdrawals') @UseGuards(OriginGuard, SessionGuard) withdraw(@Req() req: Request & { user?: User }, @Body() body: WithdrawalRequestDto) { return this.finance.requestWithdrawal(String(req.user!._id), body); }
   @Get('admin/settings') @UseGuards(SessionGuard, AdminAccessGuard) @RequireAdminPermissions('wallets.view') adminSettings() { return this.finance.publicSettings(true); }
   @Patch('admin/settings') @UseGuards(OriginGuard, SessionGuard, AdminAccessGuard) @RequireAdminPermissions('wallets.manage') saveSettings(@Req() req: Request & { user?: User }, @Body() body: FinanceSettingsDto) { return this.finance.updateSettings(body, { id: String(req.user!._id), email: req.user!.email }); }

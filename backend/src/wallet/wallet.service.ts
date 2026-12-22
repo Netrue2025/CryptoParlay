@@ -57,7 +57,7 @@ export class WalletService {
       return { mode: 'manual' as const, liveDepositsDisabled: !selectedWallet,
         account: { asset: 'USDT' as const, network: selectedWallet?.network ?? '', protocol: selectedWallet?.network ?? '', address: selectedWallet?.address ?? '', externalReference: '', status: selectedWallet ? 'active' : 'disabled' },
         depositNetwork: selectedWallet?.network ?? '', depositInstructions: settings.depositInstructions, minimumDeposit: settings.minimumDeposit,
-        history: history.map((entry) => ({ id: String(entry._id), amount: String(entry.amount), status: entry.status, description: entry.rejectionReason || `Manual deposit · ${entry.network}`, createdAt: entry.createdAt })) };
+        history: history.map((entry) => ({ id: String(entry._id), amount: String(entry.amount), status: entry.status, description: entry.status === 'cancelled' ? 'Deposit request cancelled' : entry.rejectionReason || `Manual deposit · ${entry.network}`, createdAt: entry.createdAt, cancelledAt: entry.cancelledAt })) };
     }
     if (mode !== 'chainpay') {
       return { mode: 'manual' as const, liveDepositsDisabled: true, account: { asset: 'USDT' as const, network: '', protocol: '', address: '', externalReference: '', status: 'disabled' }, depositNetwork: '', minimumDeposit: settings?.minimumDeposit, history: [] };

@@ -142,6 +142,18 @@ export class FinanceService {
       throw error;
     }
   }
+  async cancelDeposit(userId: string, id: string) {
+    if (!Types.ObjectId.isValid(id)) throw new BadRequestException('Invalid deposit request.');
+    const cancelled = await this.transactions.findOneAndUpdate(
+      { _id: new Types.ObjectId(id), userId: new Types.ObjectId(userId), type: 'deposit', status: 'pending_review' },
+      { $set: { status: 'cancelled', cancelledAt: new Date() } },
+      { new: true },
+    ).lean().exec();
+    if (!cancelled) throw new ConflictException('This deposit can no longer be cancelled. Only requests awaiting review can be cancelled.');
+    void this.notifications.notifyAdmins('Deposit request cancelled', `A user cancelled a ${cancelled.amount} USDT deposit request awaiting review.`, '/admin?section=deposits').catch((error) => this.logger.warn(`Deposit cancellation notification could not be delivered: ${error instanceof Error ? error.message : 'unknown error'}`));
+    void this.notifications.notifyUser(userId, 'Deposit request cancelled', 'Your pending deposit request was cancelled.', 'deposit', '/dashboard?view=wallet').catch(() => undefined);
+    return { id: String(cancelled._id), status: 'cancelled' as const };
+  }
   async requestWithdrawal(userId: string, input: { amount: number; balanceType: 'trading' | 'referral'; destinationAddress: string; network: string; pin?: string; verificationToken?: string }) {
     await this.settleMaturedCapital(userId);
     const [s, user] = await Promise.all([this.config(), this.users.findById(userId).select('+role isDisabled withdrawalsDisabled tradingBalance maturedPrincipalBalance referralBalance pendingTradingWithdrawals pendingMaturedWithdrawals pendingReferralWithdrawals membershipLevel').lean().exec()]);
@@ -207,7 +219,7 @@ export class FinanceService {
     try {
       await session.withTransaction(async () => {
         const changed = await this.transactions.findOneAndUpdate(
-          { _id: id, type, status: { $in: ['approved', 'rejected'] }, archivedAt: { $exists: false } },
+          { _id: id, type, status: { $in: ['approved', 'rejected', 'cancelled'] }, archivedAt: { $exists: false } },
           { $set: { archivedAt: new Date(), archivedBy: actor.email, archiveReason: reason.trim() } },
           { new: true, session },
         ).lean().exec();
@@ -216,7 +228,7 @@ export class FinanceService {
         archived = true;
       });
     } finally { await session.endSession(); }
-    if (!archived) throw new ConflictException('Only approved or rejected history can be archived. Refresh the list and try again.');
+    if (!archived) throw new ConflictException('Only resolved deposit or withdrawal history can be archived. Refresh the list and try again.');
     return { id, archived: true };
   }
   async restoreTransaction(id: string, type: 'deposit' | 'withdrawal', actor: Actor) {
@@ -225,7 +237,7 @@ export class FinanceService {
     try {
       await session.withTransaction(async () => {
         const changed = await this.transactions.findOneAndUpdate(
-          { _id: id, type, status: { $in: ['approved', 'rejected'] }, archivedAt: { $exists: true } },
+          { _id: id, type, status: { $in: ['approved', 'rejected', 'cancelled'] }, archivedAt: { $exists: true } },
           { $unset: { archivedAt: 1, archivedBy: 1, archiveReason: 1 } },
           { new: true, session },
         ).lean().exec();
@@ -243,7 +255,7 @@ export class FinanceService {
     try {
       await session.withTransaction(async () => {
         const result = await this.transactions.updateMany(
-          { type, status: { $in: ['approved', 'rejected'] }, archivedAt: { $exists: false } },
+          { type, status: { $in: ['approved', 'rejected', 'cancelled'] }, archivedAt: { $exists: false } },
           { $set: { archivedAt: new Date(), archivedBy: actor.email, archiveReason: reason.trim() } },
           { session },
         ).exec();
@@ -259,7 +271,7 @@ export class FinanceService {
     let count = 0;
     try {
       await session.withTransaction(async () => {
-        const result = await this.transactions.updateMany({ _id: { $in: objectIds }, type, status: { $in: ['approved', 'rejected'] }, archivedAt: { $exists: false } }, { $set: { archivedAt: new Date(), archivedBy: actor.email, archiveReason: reason.trim() } }, { session }).exec();
+        const result = await this.transactions.updateMany({ _id: { $in: objectIds }, type, status: { $in: ['approved', 'rejected', 'cancelled'] }, archivedAt: { $exists: false } }, { $set: { archivedAt: new Date(), archivedBy: actor.email, archiveReason: reason.trim() } }, { session }).exec();
         count = result.modifiedCount;
         if (count) await this.audit.create([{ actorId: actor.id, actorEmail: actor.email, action: `finance.${type}.history_selected_archived`, targetType: 'transaction_history', targetId: type, targetLabel: `${type} history`, detail: `${count} selected approved/rejected record(s) hidden. ${reason.trim()}` }], { session });
       });
@@ -267,7 +279,7 @@ export class FinanceService {
     return { type, archivedCount: count };
   }
   async permanentlyDeleteSelectedTransactions(type: 'deposit' | 'withdrawal', ids: string[], reason: string, actor: Actor) {
-    const records = await this.transactions.find({ _id: { $in: ids.map((id) => new Types.ObjectId(id)) }, type, status: { $in: ['approved', 'rejected'] } }).select('_id amount txid').lean().exec();
+    const records = await this.transactions.find({ _id: { $in: ids.map((id) => new Types.ObjectId(id)) }, type, status: { $in: ['approved', 'rejected', 'cancelled'] } }).select('_id amount txid').lean().exec();
     if (!records.length) return { type, deletedCount: 0 };
     const reasonText = reason.trim();
     const deletionAudit = [{ actorId: actor.id, actorEmail: actor.email, action: `finance.${type}.history_permanently_deleted`, targetType: 'transaction_history', targetId: type, targetLabel: `${type} history`, detail: `Requested permanent deletion of ${records.length} resolved record(s). Reason: ${reasonText}. Record IDs: ${records.map((item) => String(item._id)).join(', ')}.` }];
@@ -275,7 +287,7 @@ export class FinanceService {
     // Write the append-only audit trail before deleting. This deliberately avoids
     // requiring MongoDB multi-document transactions for this history-only action.
     await this.audit.create([...deletionAudit, ...transactionHashTombstones]);
-    const result = await this.transactions.deleteMany({ _id: { $in: records.map((item) => item._id) }, type, status: { $in: ['approved', 'rejected'] } }).exec();
+    const result = await this.transactions.deleteMany({ _id: { $in: records.map((item) => item._id) }, type, status: { $in: ['approved', 'rejected', 'cancelled'] } }).exec();
     await this.audit.create({ actorId: actor.id, actorEmail: actor.email, action: `finance.${type}.history_permanently_deleted_result`, targetType: 'transaction_history', targetId: type, targetLabel: `${type} history`, detail: `${result.deletedCount} of ${records.length} resolved record(s) permanently deleted.` });
     return { type, deletedCount: result.deletedCount };
   }

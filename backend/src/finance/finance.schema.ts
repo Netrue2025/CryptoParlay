@@ -12,13 +12,14 @@ export class FinanceTransaction {
   @Prop({ type: Number, default: 0, min: 0 }) withdrawalFee!: number;
   @Prop({ type: Number, default: 0, min: 0 }) payoutAmount!: number;
   @Prop({ required: true, enum: ['trading', 'referral'], default: 'trading' }) balanceType!: 'trading' | 'referral';
-  @Prop({ required: true, enum: ['network_confirmation', 'pending_review', 'approved', 'rejected'], index: true }) status!: 'network_confirmation' | 'pending_review' | 'approved' | 'rejected';
+  @Prop({ required: true, enum: ['network_confirmation', 'pending_review', 'approved', 'rejected', 'cancelled'], index: true }) status!: 'network_confirmation' | 'pending_review' | 'approved' | 'rejected' | 'cancelled';
   @Prop({ sparse: true, unique: true }) txid?: string;
   @Prop({ default: '' }) destinationAddress!: string;
   @Prop({ default: '' }) network!: string;
   @Prop({ default: '' }) rejectionReason!: string;
   @Prop({ default: '' }) reviewedBy!: string;
   @Prop() reviewedAt?: Date;
+  @Prop() cancelledAt?: Date;
   @Prop({ enum: ['trade_interest'] }) sourceType?: 'trade_interest';
   @Prop({ default: false }) profitLedger?: boolean;
   // Individual position allocations may be fractions of a cent even though
