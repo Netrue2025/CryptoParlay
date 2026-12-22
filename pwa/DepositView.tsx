@@ -95,6 +95,14 @@ export function DepositView({ userId }: { userId: string }) {
     finally { setBusy(false); }
   }
 
+  function cancelDepositDraft() {
+    clearDraft();
+    setAmount('');
+    setTxid('');
+    setError('');
+    setStep('amount');
+  }
+
   async function cancelDeposit(id: string) {
     if (!window.confirm('Cancel this deposit request? Only cancel if you have not sent the funds. If you already sent them, contact support.')) return;
     setCancellingId(id); setError('');
@@ -131,6 +139,7 @@ export function DepositView({ userId }: { userId: string }) {
               <div className="dash-deposit-input-wrap"><input id="deposit-txid" value={txid} onChange={(event) => { setTxid(event.target.value); saveDraft({ amount, step: 'address', txid: event.target.value, wallet: { address: details.account.address, network: details.depositNetwork ?? '' } }); }} placeholder="Paste transaction hash if available" autoComplete="off"/></div>
             </>}
             <button className="dash-deposit-submit" type="button" onClick={() => void submitDeposit()} disabled={busy}>{busy ? <><LoaderCircle size={16} className="admin-loading-orbit"/> Submitting…</> : details.mode === 'manual' ? 'I have sent it' : 'Confirm transfer'}</button>
+            <button className="dash-deposit-cancel dash-deposit-cancel-draft" type="button" onClick={cancelDepositDraft} disabled={busy}><X size={14}/> Cancel deposit</button>
           </> : <div className="dash-deposit-loading"><LoaderCircle className="admin-loading-orbit" size={21}/> Loading deposit details…</div>}
         </article>
         {error && <p className="dash-deposit-error" role="alert">{error}</p>}
