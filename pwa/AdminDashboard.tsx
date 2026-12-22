@@ -93,7 +93,7 @@ function AdminInstallButton({ installPrompt, onInstalled }: { installPrompt: Bef
   const [showHelp, setShowHelp] = useState(false);
   const [installed, setInstalled] = useState(false);
   const [onAdminOrigin, setOnAdminOrigin] = useState(false);
-  const adminPwaUrl = process.env.NEXT_PUBLIC_ADMIN_PWA_URL || (typeof window !== "undefined" ? `${window.location.origin}/admin` : "");
+  const adminPwaUrl = process.env.NEXT_PUBLIC_ADMIN_PWA_URL || "https://cryptoparlay-production.up.railway.app/admin";
   useEffect(() => {
     if (!adminPwaUrl) return;
     try { setOnAdminOrigin(window.location.origin === new URL(adminPwaUrl).origin); } catch { setOnAdminOrigin(false); }

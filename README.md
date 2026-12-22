@@ -31,7 +31,7 @@ Create an account with the sign-up form, verify the email address, then sign in 
 
 Open `https://your-frontend.example.com/admin` using the deployed frontend domain and sign in with an admin account. The initial super-admin credentials are the `SUPER_ADMIN_EMAIL` and `SUPER_ADMIN_PASSWORD` values configured in the backend deployment environment; there are no built-in default credentials. After signing in as super admin, additional admins can be created under **Admin access**.
 
-On Android, use **Install admin app** in the admin console or the browser's **Install app** option to add the admin PWA to the device. Use HTTPS and a current Chrome or Samsung Internet version. For a separately hosted admin PWA, set `NEXT_PUBLIC_ADMIN_PWA_URL` on the frontend deployment to its full `/admin` URL.
+The admin install link opens `https://cryptoparlay-production.up.railway.app/admin`, separate from the user app at `https://cryptoparlay.app`. Install each from Chrome or Samsung Internet to keep both app icons and push subscriptions on the same phone. Admin alerts are delivered to the signed-in admin account's subscription; user alerts go to the signed-in user account's subscription. To point the install link elsewhere, set `NEXT_PUBLIC_ADMIN_PWA_URL` on the frontend deployment to the full admin `/admin` URL.
 
 Admins with wallet management access can add multiple deposit address and network pairs under **Wallets**. When a user continues to the deposit address step, the server randomly selects one configured pair and keeps it selected for that deposit request. The user submits the deposit to that address, and the deposit remains pending for admin review.
 
