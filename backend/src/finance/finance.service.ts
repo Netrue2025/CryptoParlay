@@ -196,7 +196,7 @@ export class FinanceService {
     const reviewHours = new Map<string, number>((membershipSettings?.levels ?? []).map((row) => [row.level, row.withdrawalReviewHours] as const));
     const result = items.map((item) => {
       const user = map.get(String(item.userId));
-      const level = user?.membershipLevel ?? 'Blue';
+      const level = user?.membershipLevel ?? 'Basic';
       return { ...item, id: String(item._id), user: user ? { ...user, withdrawalReviewHours: reviewHours.get(level) ?? 24 } : null };
     });
     if (type === 'withdrawal') result.sort((a, b) => {

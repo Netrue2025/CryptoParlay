@@ -64,7 +64,7 @@ export class AdminService implements OnModuleInit {
     return docs.map((user) => {
       const id = String(user._id);
       const qualification = qualifications.get(id);
-      return { id, fullName: user.fullName, email: user.email, role: user.role, membershipLevel: qualification?.level ?? user.membershipLevel ?? 'Blue', directReferralCount: qualification?.directReferrals ?? 0, qualifyingTradingCapital: qualification?.lockedTradingBalance ?? 0, isSuperAdmin: user.isSuperAdmin ?? false, isEmailVerified: user.isEmailVerified, isDisabled: user.isDisabled ?? false, withdrawalsDisabled: user.withdrawalsDisabled ?? false, tradingBalance: user.tradingBalance ?? 0, referralBalance: user.referralBalance ?? 0, totalWithdrawn: totals.get(id)?.amount ?? 0, withdrawalCount: totals.get(id)?.count ?? 0, createdAt: user.createdAt };
+      return { id, fullName: user.fullName, email: user.email, role: user.role, membershipLevel: qualification?.level ?? user.membershipLevel ?? 'Basic', directReferralCount: qualification?.directReferrals ?? 0, qualifyingTradingCapital: qualification?.lockedTradingBalance ?? 0, isSuperAdmin: user.isSuperAdmin ?? false, isEmailVerified: user.isEmailVerified, isDisabled: user.isDisabled ?? false, withdrawalsDisabled: user.withdrawalsDisabled ?? false, tradingBalance: user.tradingBalance ?? 0, referralBalance: user.referralBalance ?? 0, totalWithdrawn: totals.get(id)?.amount ?? 0, withdrawalCount: totals.get(id)?.count ?? 0, createdAt: user.createdAt };
     });
   }
   private async withdrawalTotalsByUser(userIds?: Types.ObjectId[]) {

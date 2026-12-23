@@ -43,12 +43,18 @@ export class ReferralsService {
     const qualifications = await this.reconcileAllMembershipLevels();
     return this.users.find({ role: 'user' }).select('_id fullName membershipLevel').sort({ fullName: 1 }).lean().exec().then((items) => items.map((item) => {
       const qualification = qualifications.get(String(item._id));
-      return { id: String(item._id), fullName: item.fullName, membershipLevel: qualification?.level ?? 'Blue', directReferralCount: qualification?.directReferrals ?? 0, qualifyingTradingCapital: qualification?.lockedTradingBalance ?? 0 };
+      return { id: String(item._id), fullName: item.fullName, membershipLevel: qualification?.level ?? 'Basic', directReferralCount: qualification?.directReferrals ?? 0, qualifyingTradingCapital: qualification?.lockedTradingBalance ?? 0 };
     }));
   }
 
   private membershipTiers(configured?: MembershipTier[]) {
-    return DEFAULT_MEMBERSHIP_TIERS.map((fallback) => ({ ...fallback, ...(configured?.find((item) => item.level === fallback.level) ?? {}) }));
+    const legacyLevel: Record<MembershipLevel, string> = { Basic: 'Blue', Premium: 'Silver', Pro: 'Platinum' };
+    return DEFAULT_MEMBERSHIP_TIERS.map((fallback) => ({ ...fallback, ...(configured?.find((item) => item.level === fallback.level) ?? configured?.find((item) => (item.level as string) === legacyLevel[fallback.level]) ?? {}) }));
+  }
+
+  private membershipRates(configured?: ReferralRate[]) {
+    const legacyLevel: Record<MembershipLevel, string> = { Basic: 'Blue', Premium: 'Silver', Pro: 'Platinum' };
+    return DEFAULT_REFERRAL_RATES.map((fallback) => ({ ...fallback, ...(configured?.find((item) => item.level === fallback.level) ?? configured?.find((item) => (item.level as string) === legacyLevel[fallback.level]) ?? {}) }));
   }
 
   async membershipBenefits(level?: string, session?: ClientSession, userId?: string) {
@@ -57,12 +63,12 @@ export class ReferralsService {
     const settings = await query.lean().exec();
     const normalizedLevel = userId
       ? await this.reconcileMembershipLevel(userId, this.membershipTiers(settings?.levels), session)
-      : MEMBERSHIP_LEVELS.includes((level || 'Blue') as MembershipLevel) ? (level || 'Blue') as MembershipLevel : 'Blue';
+      : MEMBERSHIP_LEVELS.includes((level || 'Basic') as MembershipLevel) ? (level || 'Basic') as MembershipLevel : 'Basic';
     return this.membershipTiers(settings?.levels).find((item) => item.level === normalizedLevel) ?? DEFAULT_MEMBERSHIP_TIERS[0];
   }
 
   private qualifiedLevel(levels: MembershipTier[], directReferrals: number, lockedTradingBalance: number): MembershipLevel {
-    let qualified: MembershipLevel = 'Blue';
+    let qualified: MembershipLevel = 'Basic';
     for (const level of MEMBERSHIP_LEVELS.slice(1)) {
       const requirement = levels.find((item) => item.level === level);
       if (!requirement) continue;
@@ -74,7 +80,7 @@ export class ReferralsService {
   }
 
   private async saveMembershipLevel(user: { _id: unknown; fullName?: string; membershipLevel?: string | null }, nextLevel: MembershipLevel, detail: string, session?: ClientSession) {
-    const current = user.membershipLevel && MEMBERSHIP_LEVELS.includes(user.membershipLevel as MembershipLevel) ? user.membershipLevel as MembershipLevel : 'Blue';
+    const current = user.membershipLevel && MEMBERSHIP_LEVELS.includes(user.membershipLevel as MembershipLevel) ? user.membershipLevel as MembershipLevel : 'Basic';
     if (current === nextLevel && user.membershipLevel === nextLevel) return nextLevel;
     const previousFilter = user.membershipLevel == null
       ? { $or: [{ membershipLevel: { $exists: false } }, { membershipLevel: null }] }
@@ -86,14 +92,14 @@ export class ReferralsService {
       return nextLevel;
     }
     const latest = await this.users.findById(user._id).select('membershipLevel').session(session ?? null).lean().exec();
-    return latest?.membershipLevel && MEMBERSHIP_LEVELS.includes(latest.membershipLevel as MembershipLevel) ? latest.membershipLevel as MembershipLevel : 'Blue';
+    return latest?.membershipLevel && MEMBERSHIP_LEVELS.includes(latest.membershipLevel as MembershipLevel) ? latest.membershipLevel as MembershipLevel : 'Basic';
   }
 
   private async reconcileMembershipLevel(userId: string, levels: MembershipTier[], session?: ClientSession): Promise<MembershipLevel> {
     const userQuery = this.users.findById(userId).select('fullName membershipLevel lockedCapitalLots tradingBalance maturedPrincipalBalance');
     if (session) userQuery.session(session);
     const user = await userQuery.lean().exec();
-    if (!user) return 'Blue';
+    if (!user) return 'Basic';
     const id = new Types.ObjectId(userId);
     const directQuery = this.users.countDocuments({ referredBy: id, role: 'user' });
     const positionsQuery = this.positions.find({ userId: id, status: { $in: ['active', 'stopped'] }, principalReturnedAt: null }).select('principal');
@@ -102,8 +108,8 @@ export class ReferralsService {
     const activeTradePrincipal = positions.reduce((total, position) => total + position.principal, 0);
     const lockedTradingBalance = qualificationCapital(user.lockedCapitalLots, activeTradePrincipal, user.tradingBalance ?? 0, user.maturedPrincipalBalance ?? 0);
     const nextLevel = this.qualifiedLevel(levels, directReferrals, lockedTradingBalance);
-    const previous = user.membershipLevel && MEMBERSHIP_LEVELS.includes(user.membershipLevel as MembershipLevel) ? user.membershipLevel as MembershipLevel : 'Blue';
-    const qualification = nextLevel === 'Blue' ? 'Blue starting level; no higher-tier requirement is currently met.' : `${directReferrals} direct referrals and ${lockedTradingBalance} USD locked trading capital were checked against configured requirements.`;
+    const previous = user.membershipLevel && MEMBERSHIP_LEVELS.includes(user.membershipLevel as MembershipLevel) ? user.membershipLevel as MembershipLevel : 'Basic';
+    const qualification = nextLevel === 'Basic' ? 'Basic starting level; no higher-tier requirement is currently met.' : `${directReferrals} direct referrals and ${lockedTradingBalance} USD locked trading capital were checked against configured requirements.`;
     return this.saveMembershipLevel(user, nextLevel, `Membership changed from ${previous} to ${nextLevel}. ${qualification}`, session);
   }
 
@@ -122,10 +128,10 @@ export class ReferralsService {
       const id = String(user._id);
       const lockedTradingBalance = qualificationCapital(user.lockedCapitalLots, capitalMap.get(id) ?? 0, user.tradingBalance ?? 0, user.maturedPrincipalBalance ?? 0);
       const nextLevel = this.qualifiedLevel(levels, referralMap.get(id) ?? 0, lockedTradingBalance);
-      const previous = user.membershipLevel && MEMBERSHIP_LEVELS.includes(user.membershipLevel as MembershipLevel) ? user.membershipLevel as MembershipLevel : 'Blue';
+      const previous = user.membershipLevel && MEMBERSHIP_LEVELS.includes(user.membershipLevel as MembershipLevel) ? user.membershipLevel as MembershipLevel : 'Basic';
       let resolvedLevel = previous;
       if (previous !== nextLevel || user.membershipLevel !== nextLevel) {
-        const qualification = nextLevel === 'Blue' ? 'No higher-tier requirement is currently met.' : `${referralMap.get(id) ?? 0} direct referrals and ${lockedTradingBalance} USD locked trading capital were checked against configured requirements.`;
+        const qualification = nextLevel === 'Basic' ? 'No higher-tier requirement is currently met.' : `${referralMap.get(id) ?? 0} direct referrals and ${lockedTradingBalance} USD locked trading capital were checked against configured requirements.`;
         resolvedLevel = await this.saveMembershipLevel(user, nextLevel, `Membership changed from ${previous} to ${nextLevel}. ${qualification}`, undefined);
       }
       qualifications.set(id, { level: resolvedLevel, directReferrals: referralMap.get(id) ?? 0, lockedTradingBalance });
@@ -163,14 +169,15 @@ export class ReferralsService {
     }
     const counts = { tier1: members.filter((member) => member.tier === 1).length, tier2: members.filter((member) => member.tier === 2).length, tier3: members.filter((member) => member.tier === 3).length };
     const levels = this.membershipTiers(settings?.levels);
-    const level = await this.saveMembershipLevel(user, this.qualifiedLevel(levels, counts.tier1, lockedTradingBalance), `Membership reconciled from ${user.membershipLevel || 'Blue'} to ${this.qualifiedLevel(levels, counts.tier1, lockedTradingBalance)}; verified ${counts.tier1} direct referrals and ${lockedTradingBalance} USD locked trading capital against configured criteria.`);
-    const currentRates = settings?.rates?.find((row) => row.level === level) ?? DEFAULT_REFERRAL_RATES[0];
+    const level = await this.saveMembershipLevel(user, this.qualifiedLevel(levels, counts.tier1, lockedTradingBalance), `Membership reconciled from ${user.membershipLevel || 'Basic'} to ${this.qualifiedLevel(levels, counts.tier1, lockedTradingBalance)}; verified ${counts.tier1} direct referrals and ${lockedTradingBalance} USD locked trading capital against configured criteria.`);
+    const normalizedRates = this.membershipRates(settings?.rates);
+    const currentRates = normalizedRates.find((row) => row.level === level) ?? normalizedRates[0];
     return {
       referralCode,
       membershipLevel: level,
       lockedTradingBalance,
       membershipLevels: levels,
-      membershipRates: settings?.rates ?? DEFAULT_REFERRAL_RATES,
+      membershipRates: normalizedRates,
       referralBalanceEarned: earningsTotal[0]?.total ?? 0,
       rates: currentRates,
       counts,
@@ -178,7 +185,7 @@ export class ReferralsService {
     };
   }
 
-  async getSettings() { const settings = await this.config(); return { rates: settings?.rates ?? DEFAULT_REFERRAL_RATES, levels: this.membershipTiers(settings?.levels) }; }
+  async getSettings() { const settings = await this.config(); return { rates: this.membershipRates(settings?.rates), levels: this.membershipTiers(settings?.levels) }; }
 
   async updateSettings(rates: ReferralRate[], levels: MembershipTier[], actor: Actor) {
     if (rates.length !== MEMBERSHIP_LEVELS.length || new Set(rates.map((item) => item.level)).size !== MEMBERSHIP_LEVELS.length || !MEMBERSHIP_LEVELS.every((level) => rates.some((item) => item.level === level))) {
@@ -195,7 +202,7 @@ export class ReferralsService {
     }
     if (levels.length !== MEMBERSHIP_LEVELS.length || new Set(levels.map((item) => item.level)).size !== MEMBERSHIP_LEVELS.length || !MEMBERSHIP_LEVELS.every((level) => levels.some((item) => item.level === level))) throw new BadRequestException('Provide qualification and benefit settings for every membership level.');
     const orderedLevels = MEMBERSHIP_LEVELS.map((level) => levels.find((item) => item.level === level)!);
-    if (orderedLevels[0].requiredDirectReferrals !== 0 || orderedLevels[0].requiredTradingBalance !== 0) throw new BadRequestException('The starting Blue level must not have an upgrade requirement.');
+    if (orderedLevels[0].requiredDirectReferrals !== 0 || orderedLevels[0].requiredTradingBalance !== 0) throw new BadRequestException('The starting Basic level must not have an upgrade requirement.');
     for (let index = 0; index < orderedLevels.length; index += 1) {
       const row = orderedLevels[index];
       if (![row.requiredDirectReferrals, row.requiredTradingBalance, row.withdrawalReviewHours, row.withdrawalFeeDiscountPercent].every(Number.isFinite) || row.requiredDirectReferrals < 0 || !Number.isInteger(row.requiredDirectReferrals) || row.requiredTradingBalance < 0 || row.withdrawalReviewHours < 0 || row.withdrawalReviewHours > 720 || !Number.isInteger(row.withdrawalReviewHours) || row.withdrawalFeeDiscountPercent < 0 || row.withdrawalFeeDiscountPercent > 100) throw new BadRequestException('Membership criteria and benefits contain an invalid value.');
@@ -224,7 +231,7 @@ export class ReferralsService {
         const update = { $inc: { referralBalance: direction === 'credit' ? amount : -amount } };
         const changed = await this.users.updateOne(filter, update, { session }).exec();
         if (!changed.matchedCount) throw new BadRequestException(direction === 'debit' ? 'The adjustment exceeds the user’s referral balance.' : 'User account not found.');
-        await this.earnings.create([{ referrerId: new Types.ObjectId(userId), sourceType: 'manual', sourceId, tier: 1, membershipLevel: 'Blue', rate: 0, direction, sourceAmount: amount, amount, reason: cleanReason }], { session });
+        await this.earnings.create([{ referrerId: new Types.ObjectId(userId), sourceType: 'manual', sourceId, tier: 1, membershipLevel: 'Basic', rate: 0, direction, sourceAmount: amount, amount, reason: cleanReason }], { session });
         await this.audit.create([{ actorId: actor.id, actorEmail: actor.email, action: `referrals.bonus.${direction}`, targetType: 'user', targetId: userId, targetLabel: userId, detail: `${direction === 'credit' ? 'Credited' : 'Debited'} ${amount} USD referral balance. Reason: ${cleanReason}` }], { session });
       });
     } finally { await session.endSession(); }
@@ -237,7 +244,7 @@ export class ReferralsService {
 
   private async accrueEarnings(sourceUserId: string, sourceId: string, sourceAmount: number, session: ClientSession, sourceType: 'deposit'): Promise<CreditedReferral[]> {
     const settings = await this.config();
-    const rates = settings?.rates ?? DEFAULT_REFERRAL_RATES;
+    const rates = this.membershipRates(settings?.rates);
     let source = await this.users.findById(sourceUserId).select('referredBy').session(session).lean().exec();
     const credited: CreditedReferral[] = [];
     for (let tier = 1; tier <= 3 && source?.referredBy; tier++) {

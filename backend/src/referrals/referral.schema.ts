@@ -1,7 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
 
-export const MEMBERSHIP_LEVELS = ['Blue', 'Elite', 'Silver', 'Gold', 'Platinum'] as const;
+export const MEMBERSHIP_LEVELS = ['Basic', 'Premium', 'Pro'] as const;
 export type MembershipLevel = typeof MEMBERSHIP_LEVELS[number];
 export type ReferralRate = { level: MembershipLevel; tier1: number; tier2: number; tier3: number };
 export type MembershipTier = {

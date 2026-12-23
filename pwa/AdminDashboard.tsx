@@ -80,9 +80,9 @@ const sectionPlaceholder: Record<string, string> = {
   audit: "Administrative actions will appear here after the audit log service is connected.",
 };
 
-const membershipLevels = ["Blue", "Elite", "Silver", "Gold", "Platinum"];
+const membershipLevels = ["Basic", "Premium", "Pro"];
 function MembershipBadge({ level, directReferralCount, qualifyingTradingCapital }: { level?: string; directReferralCount?: number; qualifyingTradingCapital?: number }) {
-  const normalized = membershipLevels.includes(level ?? "") ? level! : "Blue";
+  const normalized = membershipLevels.includes(level ?? "") ? level! : "Basic";
   const referralCount = Number.isFinite(Number(directReferralCount)) ? Number(directReferralCount) : 0;
   return <span className="admin-membership-cell" title={`${referralCount} direct referrals · $${Number(qualifyingTradingCapital ?? 0).toFixed(2)} qualifying locked trading capital`}><span className={`admin-membership-badge admin-membership-${normalized.toLowerCase()}`}><Award size={13} aria-hidden="true" />{normalized}</span><span className="admin-membership-referrals"><strong>{referralCount}</strong><span>direct referrals</span></span></span>;
 }
@@ -155,7 +155,7 @@ function FinanceTable({ title, items, busy, archivedView, onReview, onArchive, o
       <thead><tr><th><input type="checkbox" aria-label="Select all resolved history" checked={eligible.length > 0 && selected.length === eligible.length} onChange={toggleAll} disabled={busy || !eligible.length} /></th><th>User</th><th>Amount</th><th>Balance source</th><th>Destination / TXID</th><th>Status</th><th>Submitted</th><th>Action</th></tr></thead>
       <tbody>{items.map((item) => <tr key={item.id}>
         <td><input type="checkbox" aria-label={`Select ${item.type} from ${item.user?.email ?? "user"}`} checked={selectedIds.includes(item.id)} onChange={() => setSelectedIds((current) => current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id])} disabled={busy || !eligible.includes(item)} /></td>
-        <td>{item.user?.fullName ?? "Deleted user"}<small>{item.user?.email ?? ""}</small>{item.type === "withdrawal" && <small>{item.user?.membershipLevel ?? "Blue"} · target {item.user?.withdrawalReviewHours ? `${item.user.withdrawalReviewHours}h` : "standard"}</small>}</td>
+        <td>{item.user?.fullName ?? "Deleted user"}<small>{item.user?.email ?? ""}</small>{item.type === "withdrawal" && <small>{item.user?.membershipLevel ?? "Basic"} · target {item.user?.withdrawalReviewHours ? `${item.user.withdrawalReviewHours}h` : "standard"}</small>}</td>
         <td>{Number(item.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 8 })} USDT{item.type === "withdrawal" && <small>Fee {Number(item.withdrawalFee ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 8 })} · sends {Number(item.payoutAmount ?? item.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 8 })} USDT</small>}</td>
         <td>{item.type === "withdrawal" ? (item.sourceType === "trade_interest" ? "Trade profit" : item.maturedPrincipalWithdrawal ? "Matured principal" : item.balanceType) : item.network}</td>
         <td>{item.type === "withdrawal" ? <div className="admin-withdraw-destination"><span className="admin-withdraw-destination-address" title={item.destinationAddress || "No destination address"}>{item.destinationAddress || "No destination address"}</span>{item.destinationAddress && <button type="button" className="admin-copy-address" onClick={() => void copyDestination(item)} aria-label="Copy submitted withdrawal address" title="Copy submitted address">{copiedAddressId === item.id ? <Check size={13} /> : <Copy size={13} />}{copiedAddressId === item.id ? "Copied" : "Copy address"}</button>}<small>Network: {item.network || "Not provided"}</small></div> : <>{item.txid || "No TXID provided"}<small>Transaction hash</small></>}</td>
@@ -194,8 +194,8 @@ export function AdminDashboard() {
   const [selectedProviderDepositIds, setSelectedProviderDepositIds] = useState<string[]>([]);
   const [depositArchivedView, setDepositArchivedView] = useState(false);
   const [withdrawalArchivedView, setWithdrawalArchivedView] = useState(false);
-  const [referralRates, setReferralRates] = useState<ReferralRate[]>(["Blue", "Elite", "Silver", "Gold", "Platinum"].map((level) => ({ level, tier1: 0, tier2: 0, tier3: 0 })));
-  const [membershipTiers, setMembershipTiers] = useState<MembershipTier[]>(["Blue", "Elite", "Silver", "Gold", "Platinum"].map((level) => ({ level, requiredDirectReferrals: 0, requiredTradingBalance: 0, withdrawalReviewHours: 24, withdrawalFeeDiscountPercent: 0 })));
+  const [referralRates, setReferralRates] = useState<ReferralRate[]>(["Basic", "Premium", "Pro"].map((level) => ({ level, tier1: 0, tier2: 0, tier3: 0 })));
+  const [membershipTiers, setMembershipTiers] = useState<MembershipTier[]>(["Basic", "Premium", "Pro"].map((level) => ({ level, requiredDirectReferrals: 0, requiredTradingBalance: 0, withdrawalReviewHours: 24, withdrawalFeeDiscountPercent: 0 })));
   const [referralUsers, setReferralUsers] = useState<ReferralAdminUser[]>([]);
   const [referralUserId, setReferralUserId] = useState("");
   const [referralNetwork, setReferralNetwork] = useState<ReferralNetwork | null>(null);

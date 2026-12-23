@@ -7,6 +7,6 @@
   appStoreUrl: "",
   googlePlayUrl: "",
   ANDROID_APK: true,
-  publicUrl: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  publicUrl: process.env.NEXT_PUBLIC_SITE_URL || (process.env.NODE_ENV === "production" ? "https://cryptoparlay.app" : "http://localhost:3000"),
   description: "Copy trading, crypto wallets, and three-tier referral earnings.",
 };

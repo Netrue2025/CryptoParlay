@@ -25,7 +25,7 @@ export class User {
   @Prop({ type: Date, select: false }) withdrawalPasskeyChallengeExpiresAt?: Date;
   @Prop({ unique: true, sparse: true, uppercase: true, trim: true, index: true }) referralCode?: string;
   @Prop({ type: Types.ObjectId, ref: User.name, default: null, index: true }) referredBy?: Types.ObjectId | null;
-  @Prop({ enum: ['Blue', 'Elite', 'Silver', 'Gold', 'Platinum'], default: 'Blue' }) membershipLevel!: string;
+  @Prop({ enum: ['Basic', 'Premium', 'Pro'], default: 'Basic' }) membershipLevel!: string;
   @Prop({ default: false, index: true }) isEmailVerified!: boolean;
   @Prop({ enum: ['user', 'admin'], default: 'user' }) role!: string;
   @Prop({ default: false, index: true }) isSuperAdmin!: boolean;

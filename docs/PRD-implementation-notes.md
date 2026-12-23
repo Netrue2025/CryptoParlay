@@ -9,7 +9,7 @@ Source: `Copy-Trading-Referral-Platform-PRD-2 (1).docx`, Draft v1.0.
 - Deposits and withdrawals have visible statuses and notifications. Withdrawals target the documented 1–24 hour window.
 - Users browse published signals, set an allocation where applicable, and can pause, resume, or stop copying at any time.
 - Referrals are three tiers deep. Users can see their downline names and the commission earned from each downliner, not downliner wallet balances.
-- Levels are Blue, Elite, Silver, Gold, and Platinum. A level may be reached through team activity or a qualifying buy-in.
+- Membership has three levels: Basic, Premium, and Pro. A level may be reached through team activity or a qualifying buy-in.
 - 2FA, secure sessions, audit trails, and a future KYC flow are product requirements.
 
 ## Constraints to preserve

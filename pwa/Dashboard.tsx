@@ -2,7 +2,7 @@
 
 import {
   ArrowDownLeft, ArrowLeftRight, ArrowRight, ArrowUp, ArrowUpRight, Award, ChartNoAxesColumnIncreasing, Check, ChevronDown, Clock3, Copy, Ellipsis, Eye, EyeOff, Fingerprint, Gift, KeyRound, LockKeyhole, Moon, Sun,
-  CircleHelp, Crown, Gem, Headphones, Home, LogOut, Medal, Menu, ReceiptText, ScrollText, Settings, ShieldCheck, CalendarDays,
+  CircleHelp, Crown, Headphones, Home, LogOut, Menu, ReceiptText, ScrollText, Settings, ShieldCheck, CalendarDays,
   Sparkles, Users, Wallet, WalletCards, X, Zap, User, Plus, Link2, Share2, UserPlus, Coins, Repeat2,
 } from "lucide-react";
 import { type MouseEvent as ReactMouseEvent, useCallback, useEffect, useRef, useState } from "react";
@@ -107,7 +107,7 @@ function Overview({ email, name, profilePictureUrl, finance, onBalanceUpdated, o
       <article className="dash-balance-card"><div className="dash-balance-top"><span>Investment balance <BalanceLockInfo days={finance.balances.capitalLockDays} /></span><Wallet size={19} /></div><strong><BalanceAmount amount={finance.balances.availableTrading} /></strong><small className={`dash-daily-pnl ${(finance.dailyPnl ?? 0) >= 0 ? "positive" : "negative"}`}>24h P&amp;L <b>{(finance.dailyPnl ?? 0) >= 0 ? "+" : "−"}{money(Math.abs(finance.dailyPnl ?? 0))}</b></small><div className="dash-balance-footer"><span>Referral {money(finance.balances.availableReferral)}</span><span>Matured {money(finance.balances.availableMaturedPrincipal ?? 0)}</span></div><div className="dash-balance-actions"><a href="/dashboard?view=deposit"><Plus size={14} /> Deposit</a><a href={"/dashboard?view=withdraw&wallet=trading"}><ArrowUpRight size={14} /> Withdraw</a></div></article>
       <article className="dash-stat-card dash-balance-stat"><span className="dash-stat-icon teal"><Users size={19} /></span><small>Referral earnings</small><strong><BalanceAmount amount={finance.balances.availableReferral} /></strong><span className="dash-stat-caption">Available referral balance</span><a href="/dashboard?view=referrals">View referrals <ArrowRight size={14} /></a></article>
       <a className="dash-stat-card dash-balance-stat dash-balance-stat-link" href="/dashboard?view=withdraw&wallet=profit#profit-withdraw-section"><span className="dash-stat-icon blue"><Zap size={19} /></span><small>Total profit earned</small><strong><BalanceAmount amount={finance.balances.availableProfit ?? 0} decimals={2} /></strong><span className="dash-stat-caption">Available to withdraw</span><span className="dash-stat-link-label">Withdraw profit <ArrowRight size={14} /></span></a>
-      <article className="dash-stat-card"><span className="dash-stat-icon violet"><Award size={19} /></span><small>Membership level</small><strong>{finance.membership?.level ?? "Blue"}</strong><span className="dash-stat-caption">Your current level</span><a href="/dashboard?view=levels">View level <ArrowRight size={14} /></a></article>
+      <article className="dash-stat-card"><span className="dash-stat-icon violet"><Award size={19} /></span><small>Membership level</small><strong>{finance.membership?.level ?? "Basic"}</strong><span className="dash-stat-caption">Your current level</span><a href="/dashboard?view=levels">View level <ArrowRight size={14} /></a></article>
     </section>
 
     <TradeSessionCard onJoinLiveTrade={onJoinLiveTrade} />
@@ -294,14 +294,12 @@ function ReferralsView({ balance }: { balance: number }) {
 
 function LevelsView() {
   const levels = [
-    { name: "Blue", icon: ShieldCheck, tone: "blue" },
-    { name: "Elite", icon: Medal, tone: "elite" },
-    { name: "Silver", icon: Award, tone: "silver" },
-    { name: "Gold", icon: Crown, tone: "gold" },
-    { name: "Platinum", icon: Gem, tone: "platinum" },
+    { name: "Basic", icon: ShieldCheck, tone: "basic" },
+    { name: "Premium", icon: Award, tone: "premium" },
+    { name: "Pro", icon: Crown, tone: "pro" },
   ];
   const [overview, setOverview] = useState<ReferralOverview | null>(null);
-  const [selected, setSelected] = useState("Elite");
+  const [selected, setSelected] = useState("Premium");
   const [error, setError] = useState("");
   useEffect(() => {
     let active = true;
@@ -367,7 +365,7 @@ function LevelsView() {
         <div className="dash-membership-benefits"><div><strong>Withdrawal review</strong><span>{reviewTarget > 0 ? `Target: within ${reviewTarget} hour${reviewTarget === 1 ? "" : "s"}` : "Standard review queue"}</span></div><div><strong>Referral commission</strong><span>{tierRates ? `${tierRates.tier1}% direct · ${tierRates.tier2}% second tier · ${tierRates.tier3}% third tier` : "Rates loading"}</span></div><div><strong>Withdrawal fee</strong><span>{feeDiscount > 0 ? `${feeDiscount} percentage-point reduction from the base rate` : "Standard platform charge"}</span></div></div>
       </section>
       <div className="dash-disclosure dash-membership-disclosure"><CircleHelp size={17}/><span>Membership upgrades are automatic when either configured requirement is met. Withdrawal review hours are service targets; actual processing depends on review. Your fee reduction is subtracted in percentage points from the base percentage charge; any fixed platform fee remains.</span></div>
-      {error && <p className="dash-deposit-helper" role="status">Your membership level could not be loaded, so Blue is shown as the default. {error}</p>}
+      {error && <p className="dash-deposit-helper" role="status">Your membership level could not be loaded, so Basic is shown as the default. {error}</p>}
     </article>
   </>;
 }
