@@ -3,10 +3,11 @@ import cookieParser from 'cookie-parser';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule, ObserveInstrument } from './app.module.js';
+import { getAllowedFrontendOrigins } from './config/frontend-origins.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { instrument: ObserveInstrument });
-  const origins = (process.env.FRONTEND_URL ?? '').split(',').map((value) => value.trim()).filter(Boolean);
+  const origins = getAllowedFrontendOrigins(process.env.FRONTEND_URL ?? '');
   app.enableCors({ origin: origins, credentials: true, methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'], allowedHeaders: ['Content-Type', 'X-Chat-Token'] });
   app.use(cookieParser());
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: true }));

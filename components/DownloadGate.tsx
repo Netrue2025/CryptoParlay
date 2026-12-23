@@ -48,7 +48,7 @@ export function DownloadGate() {
         : !window.isSecureContext
         ? "Open the secure HTTPS version of CryptoParlay to install it. Browsers block PWA installation from a local network address."
         : /iphone|ipad/i.test(userAgent)
-          ? "In Safari, tap Share, then Add to Home Screen."
+          ? "On iPhone, open this page in Safari (not inside another app). Tap Share (the square with an up arrow), scroll down and tap Add to Home Screen. If shown, turn on Open as Web App, then tap Add. CryptoParlay will appear on your Home Screen."
           : "Open your browser menu and choose Install app or Add to Home screen.";
       setHelpText(guidance);
       setHelpOpen((open) => !open);
