@@ -23,7 +23,7 @@ npm install
 npm run start:dev
 ```
 
-For production, set `ACCOUNT_API_URL` on the frontend deployment to the backend's HTTPS origin (no `/auth` path). The frontend sends account requests through its same-origin `/api/account` proxy, which keeps session cookies first-party; this server-side variable can be configured without exposing the API host to browsers. Set `NEXT_PUBLIC_SITE_URL` to the deployed frontend origin for correct referral links. `NEXT_PUBLIC_API_URL` is only needed for local development when using a separate API host. See `.env.example` and configure backend values from `backend/.env.example`.
+For production, set `ACCOUNT_API_URL` on the frontend deployment to the backend's HTTPS origin (no `/auth` path). The frontend sends account requests through its same-origin `/api/account` proxy, which keeps session cookies first-party; this server-side variable can be configured without exposing the API host to browsers. Referral links always use the canonical `https://cryptoparlay.app` domain. `NEXT_PUBLIC_API_URL` is only needed for local development when using a separate API host. See `.env.example` and configure backend values from `backend/.env.example`.
 
 Create an account with the sign-up form, verify the email address, then sign in to access the dashboard. Account, balance, and transaction data are loaded from the configured API.
 
