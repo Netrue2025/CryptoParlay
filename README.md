@@ -46,7 +46,7 @@ The referral commission rates and membership thresholds are intentionally awaiti
 - Coral red `#EA3943` — negative market movement
 - Cloud `#F4F7FB` — primary text on dark surfaces
 
-EchoVest is used as the starter template; the current product name and interface identity are CryptoParlay.
+The current product name and interface identity are CryptoParlay.
 
 
 The landing page iPhone 16 Pro frame is based on Apple product imagery. The frame file was sourced from [weirdapps/mockups](https://github.com/weirdapps/mockups); iPhone is an Apple trademark and this project is not affiliated with Apple.

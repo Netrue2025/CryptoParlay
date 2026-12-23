@@ -1,10 +1,10 @@
-# Echovest PRD implementation notes
+# CryptoParlay PRD implementation notes
 
 Source: `Copy-Trading-Referral-Platform-PRD-2 (1).docx`, Draft v1.0.
 
 ## Product context
 
-- Echovest is a web app plus companion iOS and Android app for wallet deposits, copy trading signals, referrals, levels, and withdrawals.
+- CryptoParlay is a web app plus companion iOS and Android app for wallet deposits, copy trading signals, referrals, levels, and withdrawals.
 - A user receives a unique wallet address after signup and can see balances and transaction history in real time.
 - Deposits and withdrawals have visible statuses and notifications. Withdrawals target the documented 1–24 hour window.
 - Users browse published signals, set an allocation where applicable, and can pause, resume, or stop copying at any time.

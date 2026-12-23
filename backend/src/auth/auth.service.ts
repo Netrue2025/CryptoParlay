@@ -150,6 +150,7 @@ export class AuthService {
     catch {
       await this.passwordResets.deleteOne({ userId }).exec();
       this.logger.warn('Password reset email could not be delivered.');
+      throw new ServiceUnavailableException('Unable to send a reset code right now. Please try again shortly.');
     }
     return generic;
   }
