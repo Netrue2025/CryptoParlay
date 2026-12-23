@@ -80,9 +80,23 @@ const sectionPlaceholder: Record<string, string> = {
   audit: "Administrative actions will appear here after the audit log service is connected.",
 };
 
-const membershipLevels = ["Basic", "Premium", "Pro"];
+const membershipLevels = ["Basic", "Premium", "Pro"] as const;
+const legacyLevelFor: Record<(typeof membershipLevels)[number], string> = { Basic: "Blue", Premium: "Silver", Pro: "Platinum" };
+function normalizeMembershipLevel(level?: string) {
+  if (membershipLevels.includes(level as (typeof membershipLevels)[number])) return level!;
+  if (level === "Blue") return "Basic";
+  if (level === "Platinum") return "Pro";
+  if (["Elite", "Silver", "Gold"].includes(level ?? "")) return "Premium";
+  return "Basic";
+}
+function normalizeReferralSettings(rates: ReferralRate[], levels: MembershipTier[]) {
+  return {
+    rates: membershipLevels.map((level) => ({ tier1: 0, tier2: 0, tier3: 0, ...(rates.find((row) => row.level === level) ?? rates.find((row) => row.level === legacyLevelFor[level]) ?? {}), level })),
+    levels: membershipLevels.map((level) => ({ requiredDirectReferrals: 0, requiredTradingBalance: 0, withdrawalReviewHours: 24, withdrawalFeeDiscountPercent: 0, ...(levels.find((row) => row.level === level) ?? levels.find((row) => row.level === legacyLevelFor[level]) ?? {}), level })),
+  };
+}
 function MembershipBadge({ level, directReferralCount, qualifyingTradingCapital }: { level?: string; directReferralCount?: number; qualifyingTradingCapital?: number }) {
-  const normalized = membershipLevels.includes(level ?? "") ? level! : "Basic";
+  const normalized = normalizeMembershipLevel(level);
   const referralCount = Number.isFinite(Number(directReferralCount)) ? Number(directReferralCount) : 0;
   return <span className="admin-membership-cell" title={`${referralCount} direct referrals · $${Number(qualifyingTradingCapital ?? 0).toFixed(2)} qualifying locked trading capital`}><span className={`admin-membership-badge admin-membership-${normalized.toLowerCase()}`}><Award size={13} aria-hidden="true" />{normalized}</span><span className="admin-membership-referrals"><strong>{referralCount}</strong><span>direct referrals</span></span></span>;
 }
@@ -247,7 +261,7 @@ export function AdminDashboard() {
     });
   }, [can]);
   const loadSupportThread = useCallback(async (id: string) => { if (id && can("support.manage")) setSupportThread(await adminRequest<SupportConversation>(`support/conversations/${encodeURIComponent(id)}`)); }, [can]);
-  const loadReferralRates = useCallback(async () => { if (can("referrals.view")) { const [result, networkUsers] = await Promise.all([referralRequest<{ rates: ReferralRate[]; levels: MembershipTier[] }>("admin/settings"), referralRequest<ReferralAdminUser[]>("admin/users")]); setReferralRates(result.rates); setMembershipTiers(result.levels); setReferralUsers(networkUsers); setReferralUserId((current) => current || networkUsers[0]?.id || ""); } }, [can]);
+  const loadReferralRates = useCallback(async () => { if (can("referrals.view")) { const [result, networkUsers] = await Promise.all([referralRequest<{ rates: ReferralRate[]; levels: MembershipTier[] }>("admin/settings"), referralRequest<ReferralAdminUser[]>("admin/users")]); const normalized = normalizeReferralSettings(result.rates, result.levels); setReferralRates(normalized.rates); setMembershipTiers(normalized.levels); setReferralUsers(networkUsers.map((user) => ({ ...user, membershipLevel: normalizeMembershipLevel(user.membershipLevel) }))); setReferralUserId((current) => current || networkUsers[0]?.id || ""); } }, [can]);
   useEffect(() => { if (!referralUserId || !can("referrals.view")) return; referralRequest<ReferralNetwork>(`admin/network/${encodeURIComponent(referralUserId)}`).then(setReferralNetwork).catch((cause) => setError(cause instanceof Error ? cause.message : "Could not load this referral network.")); }, [referralUserId, can]);
   useEffect(() => { if (section === "referrals" && can("referrals.view")) void loadReferralRates().catch((cause) => setError(cause instanceof Error ? cause.message : "Could not refresh membership levels.")); }, [section, can, loadReferralRates]);
   useEffect(() => { if (section === "users") void loadUsers().catch((cause) => setError(cause instanceof Error ? cause.message : "Could not refresh user levels.")); }, [section, loadUsers]);
