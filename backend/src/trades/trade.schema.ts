@@ -13,6 +13,7 @@ export class CopyTradeSignal {
   @Prop({ required: true, index: true }) startsAt!: Date;
   @Prop({ type: Date, required: true, index: true }) endsAt!: Date;
   @Prop({ required: true, min: 0, max: 100 }) roiPercent!: number;
+  @Prop({ required: true, enum: ['profit', 'loss'], default: 'profit' }) outcome!: 'profit' | 'loss';
   @Prop({ min: 1, max: 365 }) lockDays?: number;
   @Prop({ required: true, min: 0.01 }) minimumInvestment!: number;
   @Prop({ required: true, min: 0.01 }) maximumInvestment!: number;

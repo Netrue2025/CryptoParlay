@@ -2156,3 +2156,50 @@ body{background:#F8FAFC;color:#1A202C}
 }
 
 .admin-membership-basic{color:#506275;border-color:#D5DFE8;background:linear-gradient(135deg,#F7FAFC,#E3EAF0)}.admin-membership-premium{color:#8C6100;border-color:#F0D996;background:linear-gradient(135deg,#FFF9E4,#F9E5A4)}.admin-membership-pro{color:#176D67;border-color:#BCE5DC;background:linear-gradient(135deg,#F0FFFA,#CDEFE5)}
+
+
+/* Keep every app shell and its primary content inside narrow phone viewports. */
+html,body{width:100%;max-width:100%;overflow-x:clip}
+.landing-site,.welcome-page,.auth-page,.admin-app,.dash-app{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+.landing-site main,.landing-site section,.landing-site header,.landing-site footer,.admin-content,.admin-panel,.admin-records,.dash-page,.dash-panel,.dash-wallet-page,.dash-trade-section{min-width:0;max-width:100%}
+.admin-main{min-width:0;max-width:calc(100% - 230px)}
+.dash-main{min-width:0;max-width:calc(100% - 250px)}
+@media(max-width:700px){
+  .landing-site .container{width:calc(100% - 28px)!important;max-width:100%;}
+  .landing-site .hero-content,.landing-site .hero-visual,.landing-site .faq-container,.landing-site .steps-grid,.landing-site .features-grid{min-width:0;max-width:100%;}
+  .welcome-shell,.auth-page,.auth-card,.admin-login-shell,.admin-login-card{width:100%;max-width:100%;}
+  .admin-app .admin-main{width:100%;max-width:100vw;margin-left:0;}
+  .admin-app .admin-content{width:100%;max-width:100vw;padding-left:clamp(10px,3.2vw,16px);padding-right:clamp(10px,3.2vw,16px);overflow-x:clip;}
+  .admin-app .admin-heading{min-width:0;gap:10px;flex-wrap:wrap;}
+  .admin-app .admin-heading>div{min-width:0;max-width:100%;}
+  .admin-app .admin-panel,.admin-app .admin-panel-head,.admin-app .admin-trading-workspace,.admin-app .admin-trade-form,.admin-app .admin-trade-schedules{min-width:0;max-width:100%;}
+  .admin-app .admin-table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;}
+  .admin-app input:not([type=checkbox]):not([type=radio]),.admin-app select,.admin-app textarea{max-width:100%;}
+  .dash-app .dash-main,.dash-app .dash-page{width:100%;max-width:100vw;}
+  .dash-app .dash-page>*{min-width:0;max-width:100%;}
+  .dash-app .dash-content-grid,.dash-app .dash-stat-grid,.dash-app .dash-subview-stats,.dash-app .dash-wallet-primary-actions,.dash-app .dash-wallet-summary-grid,.dash-app .dash-trade-grid,.dash-app .dash-membership-levels{grid-template-columns:minmax(0,1fr)!important;}
+  .dash-app .dash-mobile-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  .dash-app .dash-mobile-quick-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+  .dash-app .dash-mobile-quick-actions>*{min-width:0;}
+  .dash-app .dash-panel-heading,.dash-app .dash-page-heading,.dash-app .dash-wallet-investment-top{min-width:0;flex-wrap:wrap;}
+  .dash-app .dash-position-values,.dash-app .dash-membership-benefits{grid-template-columns:minmax(0,1fr)!important;}
+  .dash-app .dash-copy-confirm-card,.dash-app .dash-modal-card{width:min(100%,520px);max-width:100%;}
+  .dash-app input,.dash-app select,.dash-app textarea{max-width:100%;}
+}
+@media(max-width:430px){
+  .admin-app .admin-trade-row{flex-wrap:wrap;}
+  .admin-app .admin-trade-row-main{flex:1 1 calc(100% - 42px);}
+  .admin-app .admin-trade-close{margin-left:auto;}
+}
+@media(max-width:390px){
+  .landing-site .container{width:calc(100% - 24px)!important;}
+  .landing-site h1{overflow-wrap:anywhere;}
+  .admin-app .admin-content{padding-right:10px;padding-left:10px;}
+  .admin-app .admin-metrics,.admin-app .admin-live-overview,.admin-app .admin-report-grid{grid-template-columns:minmax(0,1fr)!important;}
+  .admin-app .admin-trade-row{flex-wrap:wrap;}
+  .admin-app .admin-trade-row-main{flex:1 1 calc(100% - 42px);}
+  .admin-app .admin-trade-close{margin-left:auto;}
+  .dash-app .dash-mobile-summary{grid-template-columns:minmax(0,1fr)!important;}
+  .dash-app .dash-mobile-quick-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;}
+  .dash-app .dash-mobile-quick-actions>a,.dash-app .dash-mobile-quick-actions>button{font-size:10px;}
+}

@@ -23,6 +23,7 @@ export function AdminTradeManager() {
   const [closing, setClosing] = useState("");
   const [start, setStart] = useState(() => localDateTime(new Date(Date.now() + 60 * 60 * 1000)));
   const [end, setEnd] = useState(() => localDateTime(new Date(Date.now() + 8 * 24 * 60 * 60 * 1000)));
+  const [outcome, setOutcome] = useState<"profit" | "loss">("profit");
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
@@ -42,12 +43,12 @@ export function AdminTradeManager() {
     setSaving(true); setError(""); setNotice("");
     const payload = {
       title: String(data.get("title") ?? ""), pair: String(data.get("pair") ?? ""), startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString(),
-      roiPercent: Number(data.get("roiPercent")), minimumInvestment: Number(data.get("minimumInvestment")), maximumInvestment: Number(data.get("maximumInvestment")),
+      roiPercent: Number(data.get("roiPercent")), outcome: String(data.get("outcome") ?? outcome) as "profit" | "loss", minimumInvestment: Number(data.get("minimumInvestment")), maximumInvestment: Number(data.get("maximumInvestment")),
     };
     try {
       await tradeRequest("admin/signals", "POST", payload);
       setNotice("Trade schedule published. Users will be notified when it goes live.");
-      form.reset(); setStart(localDateTime(new Date(Date.now() + 60 * 60 * 1000))); setEnd(localDateTime(new Date(Date.now() + 8 * 24 * 60 * 60 * 1000)));
+      form.reset(); setOutcome("profit"); setStart(localDateTime(new Date(Date.now() + 60 * 60 * 1000))); setEnd(localDateTime(new Date(Date.now() + 8 * 24 * 60 * 60 * 1000)));
       await load();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save the trade schedule."); }
     finally { setSaving(false); }
@@ -78,14 +79,15 @@ export function AdminTradeManager() {
         <label>Trading pair<select name="pair" defaultValue="BTC/USDT">{TOP_TRADING_PAIRS.map((pair) => <option key={pair} value={pair}>{pair}</option>)}</select></label>
         <label>Trade starts<input name="startsAt" type="datetime-local" min={localDateTime(new Date())} value={start} onChange={(event) => { const value = event.target.value; setStart(value); if (new Date(end) <= new Date(value)) setEnd(localDateTime(new Date(new Date(value).getTime() + 24 * 60 * 60 * 1000))); }} required /><small>Local timezone: {Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"}</small></label>
         <label>Trade ends<input name="endsAt" type="datetime-local" min={start} value={end} onChange={(event) => setEnd(event.target.value)} required /><small>This interval sets the capital lock duration.</small></label>
-        <label>Configured ROI for full term (%)<input name="roiPercent" type="number" min="0" max="100" step="0.01" placeholder="0.00" required /></label>
+        <label>Scheduled result<select name="outcome" value={outcome} onChange={(event) => setOutcome(event.target.value as "profit" | "loss")}><option value="profit">Profit</option><option value="loss">Loss</option></select></label>
+        <label>{outcome === "profit" ? "Configured profit for full term (%)" : "Configured loss for full term (%)"}<input name="roiPercent" type="number" min="0" max="100" step="0.01" placeholder="0.00" required /><small>{outcome === "profit" ? "Profit is accrued proportionally to time in the session." : "This percentage of each position principal is deducted at the scheduled end, scaled by time in the session."}</small></label>
         <label>Minimum investment (USD)<input name="minimumInvestment" type="number" min="0.01" step="0.01" defaultValue="10" required /></label>
         <label>Maximum investment (USD)<input name="maximumInvestment" type="number" min="0.01" step="0.01" defaultValue="10000" required /></label>
       </div>
       <div className="admin-trade-form-footer"><span><Clock3 size={14}/> Upcoming trades go live at the selected start time and stop accepting entries at the end time.</span><button className="admin-primary-button" type="submit" disabled={saving}>{saving ? "Saving schedule…" : "Schedule trade"}<ArrowUpRight size={15}/></button></div>
     </form>
     <article className="admin-panel admin-records admin-trade-schedules"><div className="admin-panel-head"><div><h2>Trade schedules</h2><p>Live, upcoming, and completed copy trades.</p></div><button type="button" className="admin-outline-button" onClick={() => void load()} disabled={loading}><RefreshCw size={14}/> Refresh</button></div>
-      {loading ? <p className="admin-trade-empty">Loading trade schedules…</p> : signals.length ? <div className="admin-trade-list">{signals.map((trade) => <div className="admin-trade-row" key={trade.id}><span className={`admin-trade-pair-icon ${trade.status}`}><Signal size={17}/></span><span className="admin-trade-row-main"><strong>{trade.pair}<small>{trade.title}</small></strong><span>{trade.status === "scheduled" ? `Opens ${formatDate(trade.startsAt)}` : trade.status === "open" ? `Live since ${formatDate(trade.startsAt)}` : `Started ${formatDate(trade.startsAt)}`} · Ends {formatDate(trade.endsAt)}</span></span><span className={`admin-trade-status ${trade.status}`}>{trade.status}</span><span className="admin-trade-row-roi"><strong>{trade.roiPercent}%</strong><small>{formatLockTerm(trade.startsAt, trade.endsAt, trade.lockDays)} lock</small></span><span className="admin-trade-copiers"><Users size={14}/>{trade.copiedBy}</span>{trade.status === "scheduled" && <button className="admin-trade-close" type="button" onClick={() => void cancelSignal(trade)} disabled={closing === trade.id}><Ban size={13}/>{closing === trade.id ? "Cancelling..." : "Cancel schedule"}</button>}{trade.status === "open" && <button className="admin-trade-close" type="button" onClick={() => void closeSignal(trade)} disabled={closing === trade.id}><Ban size={13}/>{closing === trade.id ? "Closing…" : "Close entries"}</button>}</div>)}</div> : <p className="admin-trade-empty">No trade schedules yet. Create one above to get started.</p>}
+      {loading ? <p className="admin-trade-empty">Loading trade schedules…</p> : signals.length ? <div className="admin-trade-list">{signals.map((trade) => <div className="admin-trade-row" key={trade.id}><span className={`admin-trade-pair-icon ${trade.status}`}><Signal size={17}/></span><span className="admin-trade-row-main"><strong>{trade.pair}<small>{trade.title}</small></strong><span>{trade.status === "scheduled" ? `Opens ${formatDate(trade.startsAt)}` : trade.status === "open" ? `Live since ${formatDate(trade.startsAt)}` : `Started ${formatDate(trade.startsAt)}`} · Ends {formatDate(trade.endsAt)}</span></span><span className={`admin-trade-status ${trade.status}`}>{trade.status}</span><span className={`admin-trade-row-roi ${trade.outcome ?? "profit"}`}><strong>{trade.outcome === "loss" ? "Loss" : "Profit"} at {trade.roiPercent}%</strong><small>{formatLockTerm(trade.startsAt, trade.endsAt, trade.lockDays)} lock</small></span><span className="admin-trade-copiers"><Users size={14}/>{trade.copiedBy}</span>{trade.status === "scheduled" && <button className="admin-trade-close" type="button" onClick={() => void cancelSignal(trade)} disabled={closing === trade.id}><Ban size={13}/>{closing === trade.id ? "Cancelling..." : "Cancel schedule"}</button>}{trade.status === "open" && <button className="admin-trade-close" type="button" onClick={() => void closeSignal(trade)} disabled={closing === trade.id}><Ban size={13}/>{closing === trade.id ? "Closing…" : "Close entries"}</button>}</div>)}</div> : <p className="admin-trade-empty">No trade schedules yet. Create one above to get started.</p>}
     </article>
   </div>;
 }

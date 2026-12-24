@@ -63,8 +63,8 @@ export class TradesService implements OnModuleInit, OnModuleDestroy {
     if (!Number.isFinite(endsAt.getTime()) || endsAt.getTime() <= startsAt.getTime()) throw new BadRequestException('Choose an end time after the scheduled start time.');
     if (endsAt.getTime() - startsAt.getTime() > 365 * DAY_MS) throw new BadRequestException('A trade schedule cannot run for more than 365 days.');
     if (input.minimumInvestment > input.maximumInvestment) throw new BadRequestException('Maximum investment must be at least the minimum investment.');
-    const signal = await this.signals.create({ ...input, pair: input.pair.toUpperCase().replace(/\s/g, ''), startsAt, endsAt, status: 'scheduled', createdBy: actor.email });
-    await this.writeAudit(actor.id, actor.email, 'trades.signal.scheduled', String(signal._id), `${signal.pair} copy trade`, `Starts ${startsAt.toISOString()} and ends ${endsAt.toISOString()}; configured ROI ${signal.roiPercent}% over ${lockTermLabel(endsAt.getTime() - startsAt.getTime())}.`);
+    const signal = await this.signals.create({ ...input, outcome: input.outcome ?? 'profit', pair: input.pair.toUpperCase().replace(/\s/g, ''), startsAt, endsAt, status: 'scheduled', createdBy: actor.email });
+    await this.writeAudit(actor.id, actor.email, 'trades.signal.scheduled', String(signal._id), `${signal.pair} copy trade`, `Starts ${startsAt.toISOString()} and ends ${endsAt.toISOString()}; configured outcome ${signal.outcome ?? 'profit'} at ${signal.roiPercent}% over ${lockTermLabel(endsAt.getTime() - startsAt.getTime())}.`);
     return this.serializeSignal(signal);
   }
 
@@ -111,9 +111,10 @@ export class TradesService implements OnModuleInit, OnModuleDestroy {
     return this.serializeSignal(signal);
   }
 
-  private serializeSignal(signal: CopyTradeSignal & { _id?: unknown }, copiedBy?: number, participation?: TradePosition | null) {
+  private serializeSignal(signal: CopyTradeSignal & { _id?: unknown }, copiedBy?: number, participation?: TradePosition | null, forUser = false) {
     const endsAt = scheduleEndsAt(signal);
-    return { id: String(signal._id), title: signal.title, pair: signal.pair, startsAt: signal.startsAt, endsAt, roiPercent: signal.roiPercent, lockDays: signalDuration(signal) / DAY_MS, minimumInvestment: signal.minimumInvestment, maximumInvestment: signal.maximumInvestment, status: signal.status, copiedBy: copiedBy ?? 0, participation: participation ? this.serializePosition(participation, signal) : null };
+    const hideLiveOutcome = forUser && signal.status === 'open';
+    return { id: String(signal._id), title: signal.title, pair: signal.pair, startsAt: signal.startsAt, endsAt, ...(hideLiveOutcome ? {} : { roiPercent: signal.roiPercent }), ...(!forUser ? { outcome: signal.outcome ?? 'profit' } : {}), lockDays: signalDuration(signal) / DAY_MS, minimumInvestment: signal.minimumInvestment, maximumInvestment: signal.maximumInvestment, status: signal.status, copiedBy: copiedBy ?? 0, participation: participation ? this.serializePosition(participation, signal) : null };
   }
 
   private interestAt(position: TradePosition, signal: CopyTradeSignal, now = new Date()) {
@@ -121,8 +122,8 @@ export class TradesService implements OnModuleInit, OnModuleDestroy {
   }
 
   private serializePosition(position: TradePosition, signal: CopyTradeSignal) {
-    const accrued = this.interestAt(position, signal);
-    return { id: String(position._id), signalId: String(signal._id), pair: signal.pair, title: signal.title, principal: position.principal, principalReturnedAmount: position.principalReturnedAmount ?? (position.principalReturnedAt ? position.principal : null), status: position.status, joinedAt: position.joinedAt, stoppedAt: position.stoppedAt ?? null, principalReturnedAt: position.principalReturnedAt ?? null, capitalUnlockAt: position.capitalUnlockAt ?? null, maturesAt: maturesAt(position, signal), roiPercent: signal.roiPercent, lockDays: signalDuration(signal) / DAY_MS, interestAccrued: accrued, interestClaimed: position.claimedInterest, interestAvailable: Math.max(0, accrued - position.claimedInterest), lossAmount: position.lossAmount ?? 0 };
+    const accrued = signal.outcome === 'loss' && position.status === 'active' ? 0 : this.interestAt(position, signal);
+    return { id: String(position._id), signalId: String(signal._id), pair: signal.pair, title: signal.title, principal: position.principal, principalReturnedAmount: position.principalReturnedAmount ?? (position.principalReturnedAt ? position.principal : null), status: position.status, joinedAt: position.joinedAt, stoppedAt: position.stoppedAt ?? null, principalReturnedAt: position.principalReturnedAt ?? null, capitalUnlockAt: position.capitalUnlockAt ?? null, maturesAt: maturesAt(position, signal), ...(position.status === 'active' || signal.status === 'open' ? {} : { roiPercent: signal.roiPercent }), lockDays: signalDuration(signal) / DAY_MS, interestAccrued: accrued, interestClaimed: position.claimedInterest, interestAvailable: Math.max(0, accrued - position.claimedInterest), lossAmount: position.lossAmount ?? 0 };
   }
 
   async publishDueSignals() {
@@ -135,7 +136,7 @@ export class TradesService implements OnModuleInit, OnModuleDestroy {
       }
       const opened = await this.signals.findOneAndUpdate({ _id: signal._id, status: 'scheduled', startsAt: { $lte: now } }, { $set: { status: 'open', publishedAt: now } }, { new: true }).exec();
       if (!opened) continue;
-      try { await this.notifications.notifyAll(`Copy trade now open: ${opened.pair}`, `${opened.title} is live and available to join until ${scheduleEndsAt(opened).toISOString()}. Configured ROI: ${opened.roiPercent}% over ${lockTermLabel(signalDuration(opened))}.`, `/dashboard?view=trading`); }
+      try { await this.notifications.notifyAll(`Copy trade now open: ${opened.pair}`, `${opened.title} is live and available to join until ${scheduleEndsAt(opened).toISOString()}.`, `/dashboard?view=trading`); }
       catch (error) { this.logger.error(`Trade launch notification failed for ${opened.pair}: ${error instanceof Error ? error.message : 'unknown error'}`); }
     }
     const open = await this.signals.find({ status: 'open', endsAt: { $lte: now } }).exec();
@@ -157,10 +158,10 @@ export class TradesService implements OnModuleInit, OnModuleDestroy {
     const pastSignals = ids.length ? await this.signals.find({ _id: { $in: ids } }).lean().exec() : [];
     const signalMap = new Map(pastSignals.map((item) => [String(item._id), item]));
     const positionMap = new Map(positions.map((item) => [String(item.signalId), item]));
-    const activeSignals = signals.map((signal) => this.serializeSignal(signal, undefined, positionMap.get(String(signal._id)) ?? null));
+    const activeSignals = signals.map((signal) => this.serializeSignal(signal, undefined, positionMap.get(String(signal._id)) ?? null, true));
     const pastPositions = positions.flatMap((position) => { const signal = signalMap.get(String(position.signalId)); return signal ? [this.serializePosition(position, signal)] : []; });
     const config = await this.financeSettings.findOne({ key: 'platform' }).lean().exec();
-    return { openTrades: activeSignals, nextTrade: nextSignal ? this.serializeSignal(nextSignal) : null, positions: pastPositions, withdrawalSettings: { withdrawalDays: config?.withdrawalDays ?? [1, 3, 5], withdrawalWindowStart: config?.withdrawalWindowStart ?? '09:00', withdrawalWindowEnd: config?.withdrawalWindowEnd ?? '17:00', withdrawalTimezone: config?.withdrawalTimezone ?? 'Africa/Lagos' } };
+    return { openTrades: activeSignals, nextTrade: nextSignal ? this.serializeSignal(nextSignal, undefined, null, true) : null, positions: pastPositions, withdrawalSettings: { withdrawalDays: config?.withdrawalDays ?? [1, 3, 5], withdrawalWindowStart: config?.withdrawalWindowStart ?? '09:00', withdrawalWindowEnd: config?.withdrawalWindowEnd ?? '17:00', withdrawalTimezone: config?.withdrawalTimezone ?? 'Africa/Lagos' } };
   }
 
   async adminSignals() {
@@ -345,14 +346,18 @@ export class TradesService implements OnModuleInit, OnModuleDestroy {
       const session = await this.positions.db.startSession();
       try {
         await session.withTransaction(async () => {
-          const settled = await this.positions.findOneAndUpdate({ _id: item._id, status: { $in: ['active', 'stopped'] }, principalReturnedAt: null }, { $set: { status: 'matured', principalReturnedAt: now, principalReturnedAmount: item.principal } }, { new: true, session }).exec();
+          const outcome = signal.outcome ?? 'profit';
+          const loss = outcome === 'loss' ? Math.min(item.principal, this.interestAt(item as TradePosition, signal, now)) : 0;
+          const returnedPrincipal = amountUnits(Math.max(0, item.principal - loss)) / TRADE_AMOUNT_SCALE;
+          const settled = await this.positions.findOneAndUpdate({ _id: item._id, status: { $in: ['active', 'stopped'] }, principalReturnedAt: null }, { $set: { status: outcome === 'loss' ? 'closed_loss' : 'matured', stoppedAt: outcome === 'loss' ? now : item.stoppedAt ?? null, principalReturnedAt: now, principalReturnedAmount: returnedPrincipal, lossAmount: loss, lossAt: outcome === 'loss' ? now : null } }, { new: true, session }).exec();
           if (!settled) return;
           const settings = await this.financeSettings.findOne({ key: 'platform' }).session(session).lean().exec();
           const capitalUnlockAt = new Date(now.getTime() + (settings?.capitalLockDays ?? 60) * DAY_MS);
           await this.positions.updateOne({ _id: settled._id }, { $set: { capitalUnlockAt } }, { session }).exec();
-          const credited = await this.users.updateOne({ _id: settled.userId }, { $inc: { tradingBalance: settled.principal, maturedPrincipalBalance: 0 }, $push: { lockedCapitalLots: { amount: settled.principal, unlockAt: capitalUnlockAt } } }, { session }).exec();
-          if (!credited.matchedCount) throw new NotFoundException('Could not return the matured trade principal.');
-          await this.writeAudit(String(settled.userId), 'system', 'trades.position.matured', String(settled._id), signal.pair, `${settled.principal} USD principal returned to the investment balance and locked for withdrawal until ${capitalUnlockAt.toISOString()}.`, session);
+          const credited = await this.users.updateOne({ _id: settled.userId }, { $inc: { tradingBalance: returnedPrincipal, maturedPrincipalBalance: 0 }, ...(returnedPrincipal > 0 ? { $push: { lockedCapitalLots: { amount: returnedPrincipal, unlockAt: capitalUnlockAt } } } : {}) }, { session }).exec();
+          if (!credited.matchedCount) throw new NotFoundException('Could not return the settled trade principal.');
+          const summary = outcome === 'loss' ? `Trade ended at its scheduled loss outcome. ${loss.toFixed(8)} USD loss was realized; ${returnedPrincipal.toFixed(8)} USD principal returned and locked until ${capitalUnlockAt.toISOString()}.` : `${returnedPrincipal.toFixed(8)} USD principal returned to the investment balance and locked until ${capitalUnlockAt.toISOString()}.`;
+          await this.writeAudit(String(settled.userId), 'system', outcome === 'loss' ? 'trades.position.closed_at_loss' : 'trades.position.matured', String(settled._id), signal.pair, summary, session);
         });
       } finally { await session.endSession(); }
     }
