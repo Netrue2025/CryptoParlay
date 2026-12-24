@@ -2203,3 +2203,19 @@ html,body{width:100%;max-width:100%;overflow-x:clip}
   .dash-app .dash-mobile-quick-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;}
   .dash-app .dash-mobile-quick-actions>a,.dash-app .dash-mobile-quick-actions>button{font-size:10px;}
 }
+
+/* Render the mobile navigation at the document level so iOS Safari always
+   anchors it to the visible viewport, even when app shells create containing blocks. */
+.dash-mobile-fixed-nav{display:none}
+@media(max-width:800px){
+  .dash-mobile-fixed-nav{position:fixed!important;inset:auto 0 0!important;z-index:999!important;display:grid!important;box-sizing:border-box!important;width:100vw!important;max-width:100vw!important;min-width:0!important;min-height:68px!important;margin:0!important;padding:7px max(5px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;border:1px solid #FFFFFFE8!important;border-bottom:0!important;border-radius:16px 16px 0 0!important;background:#FFFFFFE8!important;box-shadow:0 -8px 28px #52627B20!important;backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);transform:none!important}
+  .dash-mobile-fixed-nav>a{display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:3px!important;min-width:0!important;min-height:52px!important;padding:5px 1px!important;border-radius:12px!important;color:#68758A!important;text-decoration:none!important;font-size:9px!important;font-weight:600!important}
+  .dash-mobile-fixed-nav>a svg{width:20px!important;height:20px!important;flex:0 0 auto!important}
+  .dash-mobile-fixed-nav>a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px!important}
+  .dash-mobile-fixed-nav>a.active{background:linear-gradient(135deg,#F8D96A,#F0B90B 72%,#E3A900)!important;color:#172033!important;box-shadow:0 4px 12px #B9850028!important}
+  .dash-mobile-fixed-nav>a.active svg{color:#172033!important}
+  .dash-mobile-fixed-nav[data-theme="dark"]{border-color:#29415F!important;background:#0D1D35F2!important;box-shadow:0 -8px 28px #02091455!important}
+  .dash-mobile-fixed-nav[data-theme="dark"]>a{color:#B8C6D8!important}
+  .dash-mobile-fixed-nav[data-theme="dark"]>a.active{background:linear-gradient(135deg,#F8D96A,#F0B90B 72%,#E5A900)!important;color:#172033!important}
+}
+@media(max-width:380px){.dash-mobile-fixed-nav>a span{font-size:8px!important}}
