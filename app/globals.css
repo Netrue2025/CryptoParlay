@@ -2204,6 +2204,31 @@ html,body{width:100%;max-width:100%;overflow-x:clip}
   .dash-app .dash-mobile-quick-actions>a,.dash-app .dash-mobile-quick-actions>button{font-size:10px;}
 }
 
+/* Admin workspace: use the full phone width and keep overview cards compact. */
+@media(max-width:700px){
+  .admin-app .admin-main{width:100%;max-width:100vw;margin:0;}
+  .admin-app .admin-content{box-sizing:border-box;width:100%;max-width:100vw;padding:clamp(12px,3.5vw,18px) clamp(10px,3.4vw,15px) calc(96px + env(safe-area-inset-bottom));}
+  .admin-app .admin-topbar{box-sizing:border-box;width:100%;min-width:0;padding-inline:clamp(10px,3.5vw,16px);}
+  .admin-app .admin-topbar>div:first-child{min-width:0;}
+  .admin-app .admin-overview-grid{grid-template-columns:minmax(0,1fr);}
+  .admin-app .admin-metrics,.admin-app .admin-live-overview,.admin-app .admin-report-grid,.admin-app .admin-finance-overview{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  .admin-app .admin-panel-head{min-width:0;flex-wrap:wrap;}
+  .admin-app .admin-record-actions{min-width:0;flex-wrap:wrap;}
+  .admin-app .admin-record-actions label{min-width:0;}
+  .admin-app .admin-table-wrap{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;}
+  .admin-app .admin-table-wrap table{min-width:560px;}
+  .admin-app .admin-overview-highlight{min-width:0;}
+  .admin-app .admin-overview-highlight strong{font-size:clamp(15px,4.3vw,19px);overflow-wrap:anywhere;}
+  .admin-app .admin-heading{align-items:flex-start;}
+}
+@media(max-width:360px){
+  .admin-app .admin-metrics,.admin-app .admin-live-overview,.admin-app .admin-report-grid,.admin-app .admin-finance-overview{gap:6px!important;}
+  .admin-app .admin-metric,.admin-app .admin-report-card,.admin-app .admin-live-overview article{padding:8px;}
+  .admin-app .admin-overview-highlights{gap:6px;}
+  .admin-app .admin-overview-highlight{padding:9px;gap:6px;}
+  .admin-app .admin-overview-highlight>span{display:none;}
+}
+
 /* Render the mobile navigation at the document level so iOS Safari always
    anchors it to the visible viewport, even when app shells create containing blocks. */
 .dash-mobile-fixed-nav{display:none}

@@ -81,8 +81,12 @@ export class AdminService implements OnModuleInit {
     const [earnedRows, paidRows] = await Promise.all([
       this.tradePositions.aggregate([
         { $match: { status: { $ne: 'closed_loss' } } },
+        { $lookup: { from: 'users', localField: 'userId', foreignField: '_id', as: 'account' } },
+        { $unwind: '$account' },
+        { $match: { 'account.role': 'user' } },
         { $lookup: { from: 'copy_trade_signals', localField: 'signalId', foreignField: '_id', as: 'signal' } },
         { $unwind: '$signal' },
+        { $match: { 'signal.outcome': { $ne: 'loss' } } },
         { $addFields: { _scheduleStart: { $toLong: '$signal.startsAt' }, _scheduleEndRaw: { $toLong: '$signal.endsAt' }, _joinedAt: { $toLong: '$joinedAt' }, _stoppedAt: { $toLong: '$stoppedAt' } } },
         { $addFields: { _scheduleEnd: { $cond: [{ $gt: ['$_scheduleEndRaw', '$_scheduleStart'] }, '$_scheduleEndRaw', { $add: ['$_scheduleStart', { $multiply: [{ $ifNull: ['$signal.lockDays', 1] }, 86_400_000] }] }] } } },
         { $addFields: { _positionStart: { $max: ['$_joinedAt', '$_scheduleStart'] }, _cutoff: { $min: [{ $ifNull: ['$_stoppedAt', '$_scheduleEnd'] }, '$_scheduleEnd'] } } },
@@ -91,6 +95,9 @@ export class AdminService implements OnModuleInit {
       ]).exec(),
       this.transactions.aggregate([
         { $match: { type: 'withdrawal', sourceType: 'trade_interest', profitLedger: true, status: 'approved' } },
+        { $lookup: { from: 'users', localField: 'userId', foreignField: '_id', as: 'account' } },
+        { $unwind: '$account' },
+        { $match: { 'account.role': 'user' } },
         { $group: { _id: null, total: { $sum: '$amount' } } },
       ]).exec(),
     ]);
@@ -103,7 +110,7 @@ export class AdminService implements OnModuleInit {
       this.userModel.countDocuments({ role: 'user' }).exec(),
       this.userModel.countDocuments({ role: 'user', referredBy: { $ne: null } }).exec(),
       this.userModel.aggregate([{ $match: { role: 'user' } }, { $group: { _id: null, trading: { $sum: '$tradingBalance' }, referral: { $sum: '$referralBalance' } } }]).exec(),
-      this.tradePositions.aggregate([{ $match: { status: 'active', principalReturnedAt: null } }, { $group: { _id: null, total: { $sum: '$principal' } } }]).exec(),
+      this.tradePositions.aggregate([{ $match: { status: 'active', principalReturnedAt: null } }, { $lookup: { from: 'users', localField: 'userId', foreignField: '_id', as: 'account' } }, { $unwind: '$account' }, { $match: { 'account.role': 'user' } }, { $group: { _id: null, total: { $sum: '$principal' } } }]).exec(),
       this.transactions.aggregate([{ $match: { status: 'approved', archivedAt: { $exists: false }, createdAt: { $gte: start } } }, { $group: { _id: { type: '$type' }, total: { $sum: '$amount' } } }]).exec(),
       this.providerDeposits.aggregate([{ $match: { status: 'credited', archivedAt: { $exists: false }, creditedAt: { $gte: start } } }, { $group: { _id: null, total: { $sum: { $toDouble: '$amount' } } } }]).exec(),
       this.transactions.aggregate([{ $match: { status: 'approved', archivedAt: { $exists: false }, createdAt: { $gte: start } } }, { $group: { _id: { day: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } }, type: '$type' }, total: { $sum: '$amount' } } }]).exec(),
