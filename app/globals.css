@@ -2228,6 +2228,9 @@ html,body{width:100%;max-width:100%;overflow-x:clip}
   .admin-app .admin-overview-highlight{padding:9px;gap:6px;}
   .admin-app .admin-overview-highlight>span{display:none;}
 }
+.dash-deposit-network-select,.dash-withdraw-network-select{box-sizing:border-box;width:100%;min-height:44px;padding:0 12px;border:1px solid #DFE3E6;border-radius:10px;background:#FFFFFF;color:#25344A;font:inherit;font-size:13px;}
+.dash-deposit-network-select:focus,.dash-withdraw-network-select:focus{border-color:#D2A400;outline:3px solid #31D6C722;}
+.dash-app[data-theme="dark"] .dash-deposit-network-select,.dash-app[data-theme="dark"] .dash-withdraw-network-select{border-color:#41536B;background:#172A43;color:#EDF3FA;color-scheme:dark;}
 
 /* Render the mobile navigation at the document level so iOS Safari always
    anchors it to the visible viewport, even when app shells create containing blocks. */

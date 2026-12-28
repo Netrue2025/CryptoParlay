@@ -21,6 +21,13 @@ export class WalletService {
 
   private mode(method?: FinanceSettings['depositMethod']) { return method ?? this.config.get<string>('DEPOSIT_PROVIDER_MODE') ?? 'disabled'; }
 
+  private networkCode(value: string) {
+    const normalized = value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (normalized.includes('TRC20') || normalized === 'TRON') return 'TRC20';
+    if (normalized.includes('BEP20') || normalized === 'BSC' || normalized.includes('BINANCESMARTCHAIN')) return 'BEP20';
+    return '';
+  }
+
   private async chainPayAccount(userId: string) {
     const mode = 'chainpay';
     const filter = { userId: new Types.ObjectId(userId), asset: 'USDT', network: 'TRON' };
@@ -46,13 +53,19 @@ export class WalletService {
     return account;
   }
 
-  async depositDetails(userId: string, preferredAddress?: string, preferredNetwork?: string) {
+  async depositDetails(userId: string, preferredAddress?: string, preferredNetwork?: string, requestedNetwork?: string) {
     const settings = await this.financeSettings.findOne({ key: 'platform' }).lean().exec();
     const mode = this.mode(settings?.depositMethod);
+    const selectedNetwork = requestedNetwork ? this.networkCode(requestedNetwork) : '';
+    if (requestedNetwork && !selectedNetwork) throw new BadRequestException('Choose TRC20 or BEP20.');
     if (settings?.depositMethod === 'manual') {
       const depositWallets = settings.depositWallets?.length ? settings.depositWallets : (settings.depositWalletAddress && settings.depositNetwork ? [{ address: settings.depositWalletAddress, network: settings.depositNetwork }] : []);
-      const preferred = preferredAddress && preferredNetwork ? depositWallets.find((wallet) => wallet.address === preferredAddress && wallet.network === preferredNetwork) : undefined;
-      const selectedWallet = preferred ?? (depositWallets.length ? depositWallets[Math.floor(Math.random() * depositWallets.length)] : undefined);
+      const eligibleWallets = selectedNetwork ? depositWallets.filter((wallet) => this.networkCode(wallet.network) === selectedNetwork) : depositWallets;
+      if (selectedNetwork && !eligibleWallets.length) throw new BadRequestException(`No deposit wallet is configured for ${selectedNetwork}. Choose another network or contact support.`);
+      const preferred = preferredAddress && preferredNetwork && (!selectedNetwork || this.networkCode(preferredNetwork) === selectedNetwork)
+        ? eligibleWallets.find((wallet) => wallet.address === preferredAddress && wallet.network === preferredNetwork)
+        : undefined;
+      const selectedWallet = preferred ?? (eligibleWallets.length ? eligibleWallets[Math.floor(Math.random() * eligibleWallets.length)] : undefined);
       const history = await this.financeTransactions.find({ userId: new Types.ObjectId(userId), type: 'deposit', archivedAt: { $exists: false } }).sort({ createdAt: -1 }).limit(30).lean().exec();
       return { mode: 'manual' as const, liveDepositsDisabled: !selectedWallet,
         account: { asset: 'USDT' as const, network: selectedWallet?.network ?? '', protocol: selectedWallet?.network ?? '', address: selectedWallet?.address ?? '', externalReference: '', status: selectedWallet ? 'active' : 'disabled' },
@@ -62,6 +75,7 @@ export class WalletService {
     if (mode !== 'chainpay') {
       return { mode: 'manual' as const, liveDepositsDisabled: true, account: { asset: 'USDT' as const, network: '', protocol: '', address: '', externalReference: '', status: 'disabled' }, depositNetwork: '', minimumDeposit: settings?.minimumDeposit, history: [] };
     }
+    if (selectedNetwork === 'BEP20') throw new BadRequestException('Automated deposits currently support TRC20 only. Select TRC20 or contact support.');
     if (this.config.get<string>('CHAINPAY_LIVE_DEPOSITS_ENABLED') !== 'true') {
       return { mode: 'chainpay' as const, liveDepositsDisabled: true,
         account: { asset: 'USDT' as const, network: 'TRON' as const, protocol: 'TRC20' as const, address: '', externalReference: '', status: 'disabled' }, history: [] };

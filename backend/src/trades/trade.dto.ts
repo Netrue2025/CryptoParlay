@@ -19,7 +19,7 @@ export class JoinTradeDto {
 export class WithdrawTradeInterestDto {
   @IsNumber({ maxDecimalPlaces: 8 }) @Min(0.01) amount!: number;
   @IsString() @MinLength(8) @MaxLength(256) destinationAddress!: string;
-  @IsString() @MinLength(1) @MaxLength(80) network!: string;
+  @IsIn(['TRC20', 'BEP20']) network!: 'TRC20' | 'BEP20';
   @IsOptional() @IsString() @Matches(/^\d{4}$/) pin?: string;
   @IsOptional() @IsString() @MaxLength(256) verificationToken?: string;
 }

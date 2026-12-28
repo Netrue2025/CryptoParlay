@@ -8,7 +8,8 @@ import { NotificationBell } from './NotificationCenter';
 import { AuthSuccess } from './AuthSuccess';
 
 const numberFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 });
-type DepositDraft = { amount: string; step: 'amount' | 'address'; txid?: string; wallet?: { address: string; network: string } };
+type DepositDraft = { amount: string; step: 'amount' | 'address'; txid?: string; network?: '' | 'TRC20' | 'BEP20'; wallet?: { address: string; network: string } };
+const networkCode = (value: string) => /BEP20|BSC|BINANCE.?SMART/i.test(value) ? 'BEP20' : /TRC20|TRON/i.test(value) ? 'TRC20' : value.toUpperCase();
 
 export function DepositView({ userId }: { userId: string }) {
   const [step, setStep] = useState<'amount' | 'address'>('amount');
@@ -16,6 +17,7 @@ export function DepositView({ userId }: { userId: string }) {
   const [qr, setQr] = useState('');
   const [amount, setAmount] = useState('');
   const [txid, setTxid] = useState('');
+  const [network, setNetwork] = useState<'' | 'TRC20' | 'BEP20'>('');
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [cancellingId, setCancellingId] = useState('');
@@ -28,49 +30,52 @@ export function DepositView({ userId }: { userId: string }) {
   const saveDraft = (draft: DepositDraft) => { if (draftKey) try { window.localStorage.setItem(draftKey, JSON.stringify(draft)); } catch { /* Form remains available for this session. */ } };
   const clearDraft = () => { if (draftKey) try { window.localStorage.removeItem(draftKey); } catch { /* Ignore unavailable storage. */ } };
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (requestedNetwork: '' | 'TRC20' | 'BEP20' = network, preferredOverride?: DepositDraft['wallet']) => {
     let preferred: DepositDraft['wallet'];
-    try { preferred = (JSON.parse(window.localStorage.getItem(draftKey) ?? 'null') as DepositDraft | null)?.wallet; } catch { /* Server can choose a wallet. */ }
-    const query = preferred ? `&wallet=${encodeURIComponent(preferred.address)}&walletNetwork=${encodeURIComponent(preferred.network)}` : '';
-    const data = await walletRequest<DepositDetails>(`wallet/deposit-address?asset=USDT&network=TRON${query}`);
+    try { preferred = preferredOverride ?? (JSON.parse(window.localStorage.getItem(draftKey) ?? 'null') as DepositDraft | null)?.wallet; } catch { /* Server can choose a wallet. */ }
+    if (preferred && requestedNetwork && networkCode(preferred.network) !== requestedNetwork) preferred = undefined;
+    const query = new URLSearchParams({ asset: 'USDT' });
+    if (requestedNetwork) query.set('network', requestedNetwork);
+    if (preferred) { query.set('wallet', preferred.address); query.set('walletNetwork', preferred.network); }
+    const data = await walletRequest<DepositDetails>(`wallet/deposit-address?${query.toString()}`);
     setDetails(data);
     if (data.account.status === 'active' && data.account.address) {
       const qrcode = await import('qrcode');
       setQr(await qrcode.toDataURL(data.account.address, { width: 190, margin: 1, color: { dark: '#172033', light: '#ffffff' } }));
     } else setQr('');
     return data;
-  }, [draftKey]);
+  }, [draftKey, network]);
 
   useEffect(() => {
     if (!draftKey) return;
     try {
       const draft = JSON.parse(window.localStorage.getItem(draftKey) ?? 'null') as Partial<DepositDraft> | null;
       if (!draft || typeof draft.amount !== 'string') return;
-      setAmount(draft.amount); setTxid(draft.txid ?? '');
+      setAmount(draft.amount); setTxid(draft.txid ?? ''); setNetwork(draft.network ?? '');
       if (draft.step === 'address' && Number(draft.amount) > 0) {
         setStep('address'); setLoading(true);
-        refresh().then((data) => { if (data.liveDepositsDisabled) setError('Deposits are not available yet. Please contact support.'); }).catch((cause) => setError(cause instanceof Error ? cause.message : 'Could not load deposit details.')).finally(() => setLoading(false));
+        refresh(draft.network ?? '', draft.wallet).then((data) => { if (data.liveDepositsDisabled) setError('Deposits are not available yet. Please contact support.'); }).catch((cause) => setError(cause instanceof Error ? cause.message : 'Could not load deposit details.')).finally(() => setLoading(false));
       }
     } catch { clearDraft(); }
   }, [draftKey, refresh]);
 
   useEffect(() => {
     if (step !== 'address') return;
-    const timer = window.setInterval(() => refresh().catch(() => undefined), 20_000);
+    const timer = window.setInterval(() => refresh(network).catch(() => undefined), 20_000);
     return () => window.clearInterval(timer);
-  }, [refresh, step]);
+  }, [network, refresh, step]);
 
   async function continueToAddress() {
     if (!/^(?:0|[1-9]\d{0,9})(?:\.\d{1,6})?$/.test(amount) || Number(amount) <= 0) { setError('Enter an amount greater than zero with up to 6 decimal places.'); return; }
     if (details?.minimumDeposit && Number(amount) < details.minimumDeposit) { setError(`The minimum deposit is ${details.minimumDeposit} USDT.`); return; }
     setLoading(true); setError('');
     try {
-      const data = await refresh();
+      const data = await refresh(network);
       if (data.liveDepositsDisabled) { setError('Deposits are not available yet. Please contact support.'); return; }
       if (data.minimumDeposit && Number(amount) < data.minimumDeposit) { setError(`The minimum deposit is ${data.minimumDeposit} USDT.`); return; }
       if (data.account.status !== 'active' || !data.account.address) { setError('Deposit wallet is not available right now. Please try again shortly.'); return; }
       const wallet = data.mode === 'manual' ? { address: data.account.address, network: data.depositNetwork ?? '' } : undefined;
-      saveDraft({ amount, step: 'address', txid, wallet }); setStep('address');
+      saveDraft({ amount, step: 'address', txid, network, wallet }); setStep('address');
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not load deposit details.'); }
     finally { setLoading(false); }
   }
@@ -99,6 +104,7 @@ export function DepositView({ userId }: { userId: string }) {
     clearDraft();
     setAmount('');
     setTxid('');
+    setNetwork('');
     setError('');
     setStep('amount');
   }
@@ -122,8 +128,10 @@ export function DepositView({ userId }: { userId: string }) {
       {step === 'amount' ? <article className="dash-panel dash-deposit-panel dash-deposit-amount-step">
         <div className="dash-panel-heading"><div><h2>Choose an amount</h2><p>Your deposit instructions appear next.</p></div></div>
         <label className="dash-deposit-label" htmlFor="deposit-amount">Amount to deposit</label>
-        <div className="dash-deposit-input-wrap"><input id="deposit-amount" value={amount} inputMode="decimal" autoComplete="off" onChange={(event) => { setAmount(event.target.value); saveDraft({ amount: event.target.value, step: 'amount' }); }} placeholder="0.00"/><span>USDT</span></div>
-        <p className="dash-deposit-helper">{details?.minimumDeposit ? `Minimum deposit: ${details.minimumDeposit} USDT.` : 'Enter the amount you plan to send.'}</p>
+        <div className="dash-deposit-input-wrap"><input id="deposit-amount" value={amount} inputMode="decimal" autoComplete="off" onChange={(event) => { setAmount(event.target.value); saveDraft({ amount: event.target.value, step: 'amount', network }); }} placeholder="0.00"/><span>USDT</span></div>
+        <label className="dash-deposit-label" htmlFor="deposit-network">Network <span>(optional)</span></label>
+        <select id="deposit-network" className="dash-deposit-network-select" value={network} onChange={(event) => { const selected = event.target.value as '' | 'TRC20' | 'BEP20'; setNetwork(selected); setDetails(null); setQr(''); saveDraft({ amount, step: 'amount', txid, network: selected }); }}><option value="">Any network (choose a random saved wallet)</option><option value="TRC20">TRC20</option><option value="BEP20">BEP20</option></select>
+        <p className="dash-deposit-helper">{details?.minimumDeposit ? `Minimum deposit: ${details.minimumDeposit} USDT.` : 'Choose a network or let us randomly assign any saved deposit wallet.'}</p>
         <button className="dash-deposit-submit" type="button" onClick={() => void continueToAddress()} disabled={loading}>{loading ? <><LoaderCircle size={16} className="admin-loading-orbit"/> Loading instructions…</> : <>Continue <ArrowRight size={16}/></>}</button>
         {error && <p className="dash-deposit-error" role="alert">{error}</p>}
       </article> : <>
@@ -136,7 +144,7 @@ export function DepositView({ userId }: { userId: string }) {
             {details.mode === 'manual' && <>
               {details.depositInstructions && <p className="dash-deposit-helper">{details.depositInstructions}</p>}
               <label className="dash-deposit-label" htmlFor="deposit-txid">Transaction hash <span>(optional)</span></label>
-              <div className="dash-deposit-input-wrap"><input id="deposit-txid" value={txid} onChange={(event) => { setTxid(event.target.value); saveDraft({ amount, step: 'address', txid: event.target.value, wallet: { address: details.account.address, network: details.depositNetwork ?? '' } }); }} placeholder="Paste transaction hash if available" autoComplete="off"/></div>
+              <div className="dash-deposit-input-wrap"><input id="deposit-txid" value={txid} onChange={(event) => { setTxid(event.target.value); saveDraft({ amount, step: 'address', txid: event.target.value, network, wallet: { address: details.account.address, network: details.depositNetwork ?? '' } }); }} placeholder="Paste transaction hash if available" autoComplete="off"/></div>
             </>}
             <button className="dash-deposit-submit" type="button" onClick={() => void submitDeposit()} disabled={busy}>{busy ? <><LoaderCircle size={16} className="admin-loading-orbit"/> Submitting…</> : details.mode === 'manual' ? 'I have sent it' : 'Confirm transfer'}</button>
             <button className="dash-deposit-cancel dash-deposit-cancel-draft" type="button" onClick={cancelDepositDraft} disabled={busy}><X size={14}/> Cancel deposit</button>
