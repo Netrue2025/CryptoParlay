@@ -128,7 +128,6 @@ export function DepositView({ userId }: { userId: string }) {
       <div className="dash-deposit-network-choice">
         <label className="dash-deposit-label" htmlFor="deposit-network">Deposit network <span>(optional)</span></label>
         <select id="deposit-network" className="dash-deposit-network-select" value={network} onChange={(event) => { const selected = event.target.value as '' | 'TRC20' | 'BEP20'; setNetwork(selected); setDetails(null); setQr(''); setError(''); if (step === 'address') setStep('amount'); saveDraft({ amount, step: 'amount', txid, network: selected }); }}><option value="">Any network (random saved wallet)</option><option value="TRC20">TRC20</option><option value="BEP20">BEP20</option></select>
-        <p className="dash-deposit-helper">{network ? `Only ${network} deposit wallets will be used.` : 'Choose a network or get a random saved deposit wallet.'}</p>
       </div>
       {step === 'amount' ? <article className="dash-panel dash-deposit-panel dash-deposit-amount-step">
         <div className="dash-panel-heading"><div><h2>Choose an amount</h2><p>Your deposit instructions appear next.</p></div></div>

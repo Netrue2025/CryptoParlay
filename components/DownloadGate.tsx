@@ -13,6 +13,7 @@ export function DownloadGate() {
   const [installPrompt, setInstallPrompt] = useState<InstallPrompt | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [helpText, setHelpText] = useState("");
+  const [helpTitle, setHelpTitle] = useState("Install CryptoParlay");
   const [installed, setInstalled] = useState(false);
   const [busy, setBusy] = useState(false);
   const [referralCode, setReferralCode] = useState("");
@@ -43,15 +44,20 @@ export function DownloadGate() {
   async function install() {
     if (!installPrompt) {
       const userAgent = navigator.userAgent;
+      const isIOS = /iphone|ipad|ipod/i.test(userAgent);
+      const isAndroid = /android/i.test(userAgent);
       const guidance = installed
         ? "CryptoParlay is installed. Launch it from your home screen to continue."
         : !window.isSecureContext
         ? "Open the secure HTTPS version of CryptoParlay to install it. Browsers block PWA installation from a local network address."
-        : /iphone|ipad/i.test(userAgent)
+        : isIOS
           ? "On iPhone, open this page in Safari (not inside another app). Tap Share (the square with an up arrow), scroll down and tap Add to Home Screen. If shown, turn on Open as Web App, then tap Add. CryptoParlay will appear on your Home Screen."
-          : "Open your browser menu and choose Install app or Add to Home screen.";
+          : isAndroid
+            ? "This browser did not offer direct installation. Open CryptoParlay in Chrome and try again."
+            : "Direct installation is unavailable in this browser. Try opening CryptoParlay in Chrome.";
+      setHelpTitle(installed ? "Already installed" : isIOS ? "Add to Home Screen" : "Install unavailable");
       setHelpText(guidance);
-      setHelpOpen((open) => !open);
+      setHelpOpen(true);
       return;
     }
     setBusy(true);
@@ -68,9 +74,9 @@ export function DownloadGate() {
     <div className="landing-install-copy"><span className="landing-install-icon"><Smartphone size={18} /></span><div><strong>{installed ? "CryptoParlay is installed" : "Get CryptoParlay on your phone"}</strong><small>{installed ? "Launch it from your home screen to continue." : "Install the app-like PWA directly from this page."}</small></div></div>
     <div className="landing-install-actions">
       <button type="button" className="landing-install-button" onClick={install} disabled={busy} aria-expanded={helpOpen}>
-        <Download size={17} />{busy ? "Opening install…" : installPrompt ? "Install CryptoParlay" : installed ? "How to open" : "How to install"}
+        <Download size={17} />{busy ? "Opening install..." : installed ? "How to open" : "Install CryptoParlay"}
       </button>
     </div>
-    {helpOpen && <div className="landing-install-help" role="status"><strong>Install on this device</strong><span>{helpText}</span></div>}
+    {helpOpen && <div className="landing-install-help" role="status"><strong>{helpTitle}</strong><span>{helpText}</span></div>}
   </div>;
 }
