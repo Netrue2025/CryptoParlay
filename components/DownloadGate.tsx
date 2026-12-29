@@ -8,6 +8,7 @@ type InstallPrompt = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 };
+type InstallWindow = Window & { __cryptoparleyInstallPrompt?: InstallPrompt };
 
 export function DownloadGate() {
   const [installPrompt, setInstallPrompt] = useState<InstallPrompt | null>(null);
@@ -28,15 +29,18 @@ export function DownloadGate() {
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
       ("standalone" in window.navigator && Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone));
     setInstalled(isStandalone);
-    const onBeforeInstall = (event: Event) => {
-      event.preventDefault();
-      setInstallPrompt(event as InstallPrompt);
+    const captureInstallPrompt = () => {
+      const installWindow = window as InstallWindow;
+      if (!installWindow.__cryptoparleyInstallPrompt) return;
+      setInstallPrompt(installWindow.__cryptoparleyInstallPrompt);
+      delete installWindow.__cryptoparleyInstallPrompt;
     };
     const onInstalled = () => { setInstalled(true); setInstallPrompt(null); setHelpOpen(false); };
-    window.addEventListener("beforeinstallprompt", onBeforeInstall);
+    captureInstallPrompt();
+    window.addEventListener("cryptoparley-install-prompt", captureInstallPrompt);
     window.addEventListener("appinstalled", onInstalled);
     return () => {
-      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+      window.removeEventListener("cryptoparley-install-prompt", captureInstallPrompt);
       window.removeEventListener("appinstalled", onInstalled);
     };
   }, []);
@@ -46,6 +50,7 @@ export function DownloadGate() {
       const userAgent = navigator.userAgent;
       const isIOS = /iphone|ipad|ipod/i.test(userAgent);
       const isAndroid = /android/i.test(userAgent);
+      const isChrome = /chrome|crios/i.test(userAgent) && !/edg|opr|samsungbrowser/i.test(userAgent);
       const guidance = installed
         ? "CryptoParlay is installed. Launch it from your home screen to continue."
         : !window.isSecureContext
@@ -53,9 +58,11 @@ export function DownloadGate() {
         : isIOS
           ? "On iPhone, open this page in Safari (not inside another app). Tap Share (the square with an up arrow), scroll down and tap Add to Home Screen. If shown, turn on Open as Web App, then tap Add. CryptoParlay will appear on your Home Screen."
           : isAndroid
-            ? "This browser did not offer direct installation. Open CryptoParlay in Chrome and try again."
+            ? isChrome
+              ? "Chrome has not made the install prompt available yet. Reload this page and try again; if CryptoParlay is already installed, open it from your Home screen."
+              : "This browser did not offer direct installation. Open CryptoParlay in Chrome and try again."
             : "Direct installation is unavailable in this browser. Try opening CryptoParlay in Chrome.";
-      setHelpTitle(installed ? "Already installed" : isIOS ? "Add to Home Screen" : "Install unavailable");
+      setHelpTitle(installed ? "Already installed" : isIOS ? "Add to Home Screen" : isAndroid && isChrome ? "Install prompt unavailable" : "Install unavailable");
       setHelpText(guidance);
       setHelpOpen(true);
       return;

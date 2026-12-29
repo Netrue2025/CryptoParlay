@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import Script from "next/script";
 import { PwaBootstrap } from "../components/PwaBootstrap";
 import "./globals.css";
 
@@ -40,5 +41,8 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body className={inter.variable}>{children}<PwaBootstrap /></body></html>;
+  return <html lang="en"><body className={inter.variable}>
+    <Script id="cryptoparley-install-prompt-capture" strategy="beforeInteractive">{`window.addEventListener("beforeinstallprompt",function(event){event.preventDefault();window.__cryptoparleyInstallPrompt=event;window.dispatchEvent(new Event("cryptoparley-install-prompt"));});`}</Script>
+    {children}<PwaBootstrap />
+  </body></html>;
 }
