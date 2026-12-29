@@ -1,4 +1,4 @@
-const CACHE_NAME = "cryptoparley-pwa-v8";
+const CACHE_NAME = "cryptoparley-pwa-v9";
 const APP_SHELL = ["/pwa", "/cryptoparley-logo.png", "/cryptoparley-icon.svg", "/cryptoparley-icon-192.png", "/cryptoparley-icon-512.png", "/apple-touch-icon.png", "/manifest.webmanifest?v=6", "/cryptoparley-iphone-frame.png", "/cryptoparley-phone-screen.svg", "/coin-logos/bitcoin.png", "/coin-logos/ethereum.png", "/coin-logos/tron.png"];
 
 self.addEventListener("install", (event) => {

@@ -125,13 +125,16 @@ export function DepositView({ userId }: { userId: string }) {
     <div className="dash-page-heading"><div><p className="dash-kicker">WALLET</p><h1>Deposit</h1><p className="dash-subtitle">Add USDT to your CryptoParlay wallet.</p></div><NotificationBell className="dash-page-mobile-notification" size={21} /></div>
     <div className="dash-deposit-layout"><div className="dash-deposit-main">
       <aside className="dash-deposit-notice"><Info size={20} /><div><strong>{step === 'amount' ? 'Deposit USDT' : details?.mode === 'manual' ? 'Admin review' : 'Network confirmation'}</strong><p>{step === 'amount' ? 'Choose an amount to see the deposit wallet and network.' : details?.mode === 'manual' ? 'After sending, submit your transaction details. Your deposit will remain pending until an admin reviews it.' : 'Send USDT on the displayed network. Provider and blockchain confirmation are required.'}</p></div></aside>
+      <div className="dash-deposit-network-choice">
+        <label className="dash-deposit-label" htmlFor="deposit-network">Deposit network <span>(optional)</span></label>
+        <select id="deposit-network" className="dash-deposit-network-select" value={network} onChange={(event) => { const selected = event.target.value as '' | 'TRC20' | 'BEP20'; setNetwork(selected); setDetails(null); setQr(''); setError(''); if (step === 'address') setStep('amount'); saveDraft({ amount, step: 'amount', txid, network: selected }); }}><option value="">Any network (random saved wallet)</option><option value="TRC20">TRC20</option><option value="BEP20">BEP20</option></select>
+        <p className="dash-deposit-helper">{network ? `Only ${network} deposit wallets will be used.` : 'Choose a network or get a random saved deposit wallet.'}</p>
+      </div>
       {step === 'amount' ? <article className="dash-panel dash-deposit-panel dash-deposit-amount-step">
         <div className="dash-panel-heading"><div><h2>Choose an amount</h2><p>Your deposit instructions appear next.</p></div></div>
         <label className="dash-deposit-label" htmlFor="deposit-amount">Amount to deposit</label>
         <div className="dash-deposit-input-wrap"><input id="deposit-amount" value={amount} inputMode="decimal" autoComplete="off" onChange={(event) => { setAmount(event.target.value); saveDraft({ amount: event.target.value, step: 'amount', network }); }} placeholder="0.00"/><span>USDT</span></div>
-        <label className="dash-deposit-label" htmlFor="deposit-network">Network <span>(optional)</span></label>
-        <select id="deposit-network" className="dash-deposit-network-select" value={network} onChange={(event) => { const selected = event.target.value as '' | 'TRC20' | 'BEP20'; setNetwork(selected); setDetails(null); setQr(''); saveDraft({ amount, step: 'amount', txid, network: selected }); }}><option value="">Any network (choose a random saved wallet)</option><option value="TRC20">TRC20</option><option value="BEP20">BEP20</option></select>
-        <p className="dash-deposit-helper">{details?.minimumDeposit ? `Minimum deposit: ${details.minimumDeposit} USDT.` : 'Choose a network or let us randomly assign any saved deposit wallet.'}</p>
+        <p className="dash-deposit-helper">{details?.minimumDeposit ? `Minimum deposit: ${details.minimumDeposit} USDT.` : 'Enter the amount you want to deposit.'}</p>
         <button className="dash-deposit-submit" type="button" onClick={() => void continueToAddress()} disabled={loading}>{loading ? <><LoaderCircle size={16} className="admin-loading-orbit"/> Loading instructions…</> : <>Continue <ArrowRight size={16}/></>}</button>
         {error && <p className="dash-deposit-error" role="alert">{error}</p>}
       </article> : <>
