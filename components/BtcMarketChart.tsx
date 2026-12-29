@@ -110,15 +110,7 @@ export function BtcMarketChart({ availableBalance, onBalanceUpdated }: { availab
   const scheduledEnd = liveTrade ? new Date(liveTrade.endsAt).getTime() : now;
   const configuredDuration = Math.max(1, scheduledEnd - scheduledStart);
   const timeRemainingRatio = liveTrade ? Math.min(1, Math.max(0, (scheduledEnd - now) / configuredDuration)) : 0;
-  const principal = position?.principal ?? Number(amount || liveTrade?.minimumInvestment || 0);
-  const earnedPercent = liveTrade && position
-    ? position.status === "active"
-      ? liveTrade.roiPercent * Math.min(1, Math.max(0, (Math.min(now, scheduledEnd) - Math.max(new Date(position.joinedAt).getTime(), scheduledStart)) / configuredDuration))
-      : position.interestAccrued / Math.max(0.01, position.principal) * 100
-    : 0;
-  const remainingPercent = liveTrade ? liveTrade.roiPercent * timeRemainingRatio : 0;
-  const shownPercent = position ? earnedPercent : remainingPercent;
-  const returnAmount = position?.status === "active" ? principal * earnedPercent / 100 : position ? position.interestAccrued : principal * shownPercent / 100;
+  const returnAmount = position?.interestAccrued ?? 0;
 
   async function refreshTrades() {
     try { setTrades(await tradeRequest<TradeDashboard>("me")); } catch { /* Keep the public market chart visible if trade data is offline. */ }
@@ -196,9 +188,9 @@ export function BtcMarketChart({ availableBalance, onBalanceUpdated }: { availab
       {path ? <svg viewBox="0 0 360 92" preserveAspectRatio="none" role="img" aria-label={`${displayPair} price chart for ${range}`}><defs><linearGradient id="btcChartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#31D6C7" stopOpacity=".22"/><stop offset="100%" stopColor="#31D6C7" stopOpacity="0"/></linearGradient></defs><path d={`${path} L360,92 L0,92 Z`} className="dash-btc-chart-fill"/><path d={path} className="dash-btc-chart-line"/></svg> : <div className="dash-chart-state">{loading ? <InlineLoader label={`Loading live ${displayPair} data`} /> : <Activity size={17} />}{loading ? "Loading live market data…" : error || "Chart data unavailable"}</div>}
     </div>
     {liveTrade && <div className="dash-chart-trade-inset">
-      <div className="dash-chart-trade-stats"><span><small>{position?.status === "active" ? "Your return so far" : position ? "Final return" : "Potential return left"}</small><strong>{position ? usd.format(returnAmount) : `${shownPercent.toFixed(3)}% · ${usd.format(returnAmount)}`}</strong></span><span><small>{secondsRemaining ? "Session ends in" : "Session ended"}</small><strong>{countdown(secondsRemaining)}</strong></span></div>
+      <div className="dash-chart-trade-stats"><span><small>{position?.status === "active" ? "Your return so far" : position ? "Final return" : "Minimum investment"}</small><strong>{usd.format(position ? returnAmount : liveTrade.minimumInvestment)}</strong></span><span><small>{secondsRemaining ? "Session ends in" : "Session ended"}</small><strong>{countdown(secondsRemaining)}</strong></span></div>
       <div className="dash-chart-trade-meter"><i style={{ width: `${position?.status === "active" ? Math.min(100, Math.max(0, (now - new Date(position.joinedAt).getTime()) / configuredDuration * 100)) : (1 - timeRemainingRatio) * 100}%` }} /></div>
-      <small className="dash-chart-trade-caption">{liveTrade.roiPercent}% max ROI over full session · returns stop when copying ends</small>
+      <small className="dash-chart-trade-caption">Returns stop when copying ends</small>
       {position?.status === "active" ? <button type="button" className="dash-chart-copy-button stop" onClick={() => void stopCopying()} disabled={busy}>{busy ? <LoaderCircle size={15} className="dash-spin" /> : null}{busy ? "Stopping…" : "Stop copying"}</button>
         : position ? <p className="dash-chart-trade-closed">You stopped copying this trade and cannot rejoin.</p>
         : <form className="dash-chart-copy-form" onSubmit={(event) => { event.preventDefault(); void copyTrade(); }}><label>Investment<input aria-label="Investment amount" type="number" min={liveTrade.minimumInvestment} max={Math.min(liveTrade.maximumInvestment, availableBalance)} step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} required /></label><button type="submit" className="dash-chart-copy-button" disabled={busy || Number(amount) < liveTrade.minimumInvestment || Number(amount) > liveTrade.maximumInvestment || Number(amount) > availableBalance || secondsRemaining <= 0}>{busy ? <LoaderCircle size={15} className="dash-spin" /> : <Zap size={15} />}{busy ? "Copying…" : "Copy trade"}</button></form>}
