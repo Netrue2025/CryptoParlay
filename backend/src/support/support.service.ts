@@ -1,5 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { User } from '../users/user.schema.js';
@@ -60,6 +60,32 @@ export class SupportService {
   async listAdminConversations() {
     const conversations = await this.conversations.find().select('email participantType status lastMessage lastMessageAt unreadByAdmin unreadByParticipant updatedAt').sort({ lastMessageAt: -1 }).limit(100).lean().exec();
     return conversations.map((conversation) => ({ id: String(conversation._id), email: conversation.email, participantType: conversation.participantType, status: conversation.status, lastMessage: conversation.lastMessage, lastMessageAt: conversation.lastMessageAt, unread: conversation.unreadByAdmin }));
+  }
+
+  async listRegisteredUsers() {
+    const users = await this.users.find({ role: 'user' }).select('fullName email').sort({ createdAt: -1 }).lean().exec();
+    return users.map((user) => ({ id: String(user._id), fullName: user.fullName, email: user.email }));
+  }
+
+  async startRegisteredConversation(userId: string, admin: User, bodyInput: string) {
+    if (!Types.ObjectId.isValid(userId)) throw new NotFoundException('Registered user not found.');
+    const user = await this.users.findOne({ _id: new Types.ObjectId(userId), role: 'user' }).select('fullName email').lean().exec();
+    if (!user) throw new NotFoundException('Registered user not found.');
+    const body = bodyInput.trim();
+    if (!body) throw new BadRequestException('Enter an opening message.');
+    const userObjectId = new Types.ObjectId(userId);
+    const now = new Date();
+    const conversation = await this.conversations.findOneAndUpdate(
+      { _id: userObjectId },
+      { $set: { userId: userObjectId, email: user.email, participantType: 'registered', status: 'open', lastMessageAt: now, unreadByAdmin: false }, $setOnInsert: { messages: [], unreadByParticipant: false } },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    ).exec();
+    if (!conversation) throw new NotFoundException('Could not start the support conversation.');
+    const message = this.message('admin', String(admin._id), admin.fullName || admin.email, body);
+    await this.append(conversation, message, false);
+    await this.notifications.notifyUser(userId, 'Message from CryptoParlay support', 'CryptoParlay support sent you a message. Open your support chat to reply.', 'general', '/dashboard?view=help&chat=1');
+    const updated = await this.conversations.findById(conversation._id).lean().exec();
+    return updated ? this.publicConversation(updated) : this.publicConversation(conversation);
   }
 
   async getAdminConversation(id: string) {

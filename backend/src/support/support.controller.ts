@@ -5,7 +5,7 @@ import { OriginGuard } from '../auth/origin.guard.js';
 import { SessionGuard } from '../auth/session.guard.js';
 import { User } from '../users/user.schema.js';
 import { PushSubscriptionDto } from '../notifications/notifications.dto.js';
-import { SendSupportMessageDto, StartGuestChatDto } from './support.dto.js';
+import { SendSupportMessageDto, StartGuestChatDto, StartRegisteredChatDto } from './support.dto.js';
 import { SupportService } from './support.service.js';
 
 @Controller()
@@ -20,7 +20,9 @@ export class SupportController {
   @Get('support/me') @UseGuards(SessionGuard) userConversation(@Req() request: Request & { user?: User }) { return this.support.getUserConversation(request.user!); }
   @Post('support/me/messages') @UseGuards(OriginGuard, SessionGuard) sendUser(@Req() request: Request & { user?: User }, @Body() body: SendSupportMessageDto) { return this.support.sendUserMessage(request.user!, body.body); }
 
+  @Get('admin/support/users') @UseGuards(SessionGuard, AdminAccessGuard) @RequireAdminPermissions('support.manage') listRegisteredUsers() { return this.support.listRegisteredUsers(); }
   @Get('admin/support/conversations') @UseGuards(SessionGuard, AdminAccessGuard) @RequireAdminPermissions('support.manage') listAdmin() { return this.support.listAdminConversations(); }
   @Get('admin/support/conversations/:id') @UseGuards(SessionGuard, AdminAccessGuard) @RequireAdminPermissions('support.manage') readAdmin(@Param('id') id: string) { return this.support.getAdminConversation(id); }
+  @Post('admin/support/conversations/start') @UseGuards(OriginGuard, SessionGuard, AdminAccessGuard) @RequireAdminPermissions('support.manage') startRegistered(@Req() request: Request & { user?: User }, @Body() body: StartRegisteredChatDto) { return this.support.startRegisteredConversation(body.userId, request.user!, body.body); }
   @Post('admin/support/conversations/:id/messages') @UseGuards(OriginGuard, SessionGuard, AdminAccessGuard) @RequireAdminPermissions('support.manage') replyAdmin(@Param('id') id: string, @Req() request: Request & { user?: User }, @Body() body: SendSupportMessageDto) { return this.support.replyAsAdmin(id, request.user!, body.body); }
 }

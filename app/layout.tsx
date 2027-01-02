@@ -1,15 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import Script from "next/script";
+import { siteConfig } from "../config/site";
 import { PwaBootstrap } from "../components/PwaBootstrap";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.publicUrl),
   title: "CryptoParlay — Copy trading signals and referral earnings",
-  description: "Copy trading signals and referral earnings in one wallet with CryptoParlay.",
+  description: siteConfig.description,
   applicationName: "CryptoParlay",
+  alternates: { canonical: "/" },
   manifest: "/manifest.webmanifest?v=7",
   appleWebApp: { capable: true, title: "CryptoParlay", statusBarStyle: "default" },
   icons: {
@@ -21,15 +24,17 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
+    url: siteConfig.publicUrl,
+    siteName: "CryptoParlay",
     title: "CryptoParlay — Copy trading signals and referral earnings",
-    description: "Copy trading signals and referral earnings in one wallet with CryptoParlay.",
+    description: siteConfig.description,
     type: "website",
-    images: [{ url: "/cryptoparley-social-preview.png", width: 1254, height: 1254, alt: "CryptoParlay golden interlocking monogram" }],
+    images: [{ url: "/cryptoparley-social-preview.png", width: 1254, height: 1254, type: "image/png", alt: "CryptoParlay golden interlocking monogram" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "CryptoParlay — Copy trading signals and referral earnings",
-    description: "Copy trading signals and referral earnings in one wallet with CryptoParlay.",
+    description: siteConfig.description,
     images: ["/cryptoparley-social-preview.png"],
   },
 };

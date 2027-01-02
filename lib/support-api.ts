@@ -9,6 +9,7 @@ function serviceBase() {
 
 export type SupportMessage = { senderType: "user" | "admin"; senderName: string; body: string; createdAt: string };
 export type SupportConversation = { id: string; email: string; participantType: "registered" | "guest"; status: "open" | "closed"; messages: SupportMessage[] };
+export type SupportUser = { id: string; fullName: string; email: string };
 export type GuestSupportSession = { conversation: SupportConversation; accessToken: string };
 
 export async function supportRequest<T>(path: string, method = "GET", payload?: unknown, token?: string): Promise<T> {

@@ -8,5 +8,5 @@
   googlePlayUrl: "",
   ANDROID_APK: true,
   publicUrl: "https://cryptoparlay.app",
-  description: "Copy trading, crypto wallets, and three-tier referral earnings.",
+  description: "AI Crypto Investment Bot with 1% to 2% Daily return",
 };

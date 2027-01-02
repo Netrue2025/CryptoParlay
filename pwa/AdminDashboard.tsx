@@ -10,7 +10,7 @@ import { adminRequest } from "../lib/admin-api";
 import { financeRequest } from "../lib/finance-api";
 import { notificationRequest, vapidKeyToBytes } from "../lib/notification-api";
 import { referralRequest } from "../lib/referral-api";
-import { SupportConversation, SupportMessage } from "../lib/support-api";
+import { SupportConversation, SupportMessage, SupportUser } from "../lib/support-api";
 import { AdminTradeManager } from "./AdminTradeManager";
 
 type AdminActor = { id: string; fullName: string; email: string; isSuperAdmin: boolean; permissions: string[] };
@@ -32,7 +32,7 @@ const permissionGroups = [
   { id: "users", label: "User accounts", description: "Search and manage registered users", permissions: [{ code: "users.view", label: "View users" }, { code: "users.manage", label: "Edit, disable, reset passwords, and delete users" }] },
   { id: "wallets", label: "Wallets and finance", description: "Manage wallet settings and transaction operations", permissions: [{ code: "wallets.view", label: "View wallets and finance settings" }, { code: "wallets.manage", label: "Edit deposit wallet details and transaction limits" }, { code: "wallets.adjust", label: "Adjust user wallet balances" }, { code: "deposits.manage", label: "Review and approve deposits" }, { code: "withdrawals.manage", label: "Review withdrawals and manage withdrawal access" }] },
   { id: "notifications", label: "Notifications", description: "Send important messages to registered users", permissions: [{ code: "notifications.manage", label: "Broadcast notifications to users" }] },
-  { id: "support", label: "Customer support", description: "Read and reply to user and guest chats", permissions: [{ code: "support.manage", label: "Manage support conversations" }] },
+  { id: "support", label: "Customer support", description: "Start, read, and reply to registered-user and guest chats", permissions: [{ code: "support.manage", label: "Manage support conversations" }] },
   { id: "trading", label: "Copy trading", description: "Manage copy-trading signals and strategies", permissions: [{ code: "signals.manage", label: "Manage signals" }] },
   { id: "referrals", label: "Referrals and levels", description: "View referral networks and configure membership rules and benefits", permissions: [{ code: "referrals.view", label: "View referrals and levels" }, { code: "referrals.manage", label: "Configure membership levels and referral commissions" }] },
   { id: "oversight", label: "Reports and audit", description: "View reports and manage administrative audit records", permissions: [{ code: "reports.view", label: "View reports" }, { code: "audit.view", label: "View audit log" }, { code: "audit.manage", label: "Permanently delete selected audit records" }] },
@@ -67,7 +67,7 @@ const sectionCopy: Record<string, string> = {
   overview: "Platform management and account activity.", users: "Review registered accounts and manage account access.", deposits: "Deposit operations and payment status.",
   withdrawals: "Withdrawal operations and user withdrawal access.", wallets: "Wallet settings and account wallet status.", signals: "Published copy-trading signals and strategies.",
   notifications: "Send an important message to registered user accounts.",
-  support: "Reply to private support conversations from registered members and guests.",
+  support: "Start and reply to private conversations with registered members and guests.",
   referrals: "Referral networks and membership levels.", reports: "Platform reports and activity summaries.", audit: "Review administrative actions and system events.", roles: "Create admin accounts and assign access to platform sections.",
 };
 const sectionPlaceholder: Record<string, string> = {
@@ -221,6 +221,9 @@ export function AdminDashboard() {
   const [balanceTarget, setBalanceTarget] = useState<UserBalances["users"][number] | null>(null);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const [supportChats, setSupportChats] = useState<{ id: string; email: string; participantType: "registered" | "guest"; status: "open" | "closed"; lastMessage: string; lastMessageAt: string; unread: boolean }[]>([]);
+  const [supportUsers, setSupportUsers] = useState<SupportUser[]>([]);
+  const [supportUserId, setSupportUserId] = useState("");
+  const [supportUserSearch, setSupportUserSearch] = useState("");
   const [attentionCounts, setAttentionCounts] = useState({ deposits: 0, withdrawals: 0, support: 0 });
   const [selectedChatId, setSelectedChatId] = useState("");
   const [supportThread, setSupportThread] = useState<SupportConversation | null>(null);
@@ -247,6 +250,7 @@ export function AdminDashboard() {
   const loadProviderDeposits = useCallback(async () => { if (can("deposits.manage")) setProviderDeposits(await adminRequest<ProviderDepositHistory[]>(`deposit-events/history${depositArchivedView ? "?archived=true" : ""}`)); }, [can, depositArchivedView]);
   const loadWithdrawals = useCallback(async () => { if (can("withdrawals.manage")) setWithdrawals(await financeRequest<FinanceTransaction[]>(`admin/withdrawals${withdrawalArchivedView ? "?archived=true" : ""}`)); }, [can, withdrawalArchivedView]);
   const loadSupportChats = useCallback(async () => { if (can("support.manage")) setSupportChats(await adminRequest<typeof supportChats>("support/conversations")); }, [can]);
+  const loadSupportUsers = useCallback(async () => { if (can("support.manage")) { const rows = await adminRequest<SupportUser[]>("support/users"); setSupportUsers(rows); setSupportUserId((current) => current || rows[0]?.id || ""); } }, [can]);
   const loadAttentionCounts = useCallback(async () => {
     const [manualDeposits, providerReview, pendingWithdrawals, conversations] = await Promise.all([
       can("deposits.manage") ? financeRequest<FinanceTransaction[]>("admin/deposits") : Promise.resolve([]),
@@ -281,9 +285,9 @@ export function AdminDashboard() {
   useEffect(() => {
     if (!actor) return;
     let active = true;
-    Promise.all([loadUsers(), loadOverview(), loadReportOverview(), loadBalances(), loadAdmins(), loadAudit(), loadFinanceSettings(), loadDeposits(), loadProviderDeposits(), loadWithdrawals(), loadReferralRates(), loadSupportChats()]).catch((cause) => { if (active) setError(cause instanceof Error ? cause.message : "Could not load admin data."); });
+    Promise.all([loadUsers(), loadOverview(), loadReportOverview(), loadBalances(), loadAdmins(), loadAudit(), loadFinanceSettings(), loadDeposits(), loadProviderDeposits(), loadWithdrawals(), loadReferralRates(), loadSupportChats(), loadSupportUsers()]).catch((cause) => { if (active) setError(cause instanceof Error ? cause.message : "Could not load admin data."); });
     return () => { active = false; };
-  }, [actor, loadUsers, loadOverview, loadReportOverview, loadBalances, loadAdmins, loadAudit, loadFinanceSettings, loadDeposits, loadProviderDeposits, loadWithdrawals, loadReferralRates, loadSupportChats]);
+  }, [actor, loadUsers, loadOverview, loadReportOverview, loadBalances, loadAdmins, loadAudit, loadFinanceSettings, loadDeposits, loadProviderDeposits, loadWithdrawals, loadReferralRates, loadSupportChats, loadSupportUsers]);
 
   useEffect(() => {
     if (!actor) return;
@@ -337,7 +341,21 @@ export function AdminDashboard() {
   const filteredAdmins = admins.filter((admin) => matches(admin.fullName, admin.email, admin.disabled ? "disabled" : "active"));
 
   async function reload() {
-    try { await Promise.all([loadUsers(), loadOverview(), loadReportOverview(), loadBalances(), loadAdmins(), loadAudit(), loadFinanceSettings(), loadDeposits(), loadProviderDeposits(), loadWithdrawals(), loadReferralRates(), loadSupportChats()]); } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not refresh data."); }
+    try { await Promise.all([loadUsers(), loadOverview(), loadReportOverview(), loadBalances(), loadAdmins(), loadAudit(), loadFinanceSettings(), loadDeposits(), loadProviderDeposits(), loadWithdrawals(), loadReferralRates(), loadSupportChats(), loadSupportUsers()]); } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not refresh data."); }
+  }
+  async function startSupportConversation(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const body = String(new FormData(form).get("body") ?? "").trim();
+    if (!supportUserId || !body) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const conversation = await adminRequest<SupportConversation>("support/conversations/start", "POST", { userId: supportUserId, body });
+      setSelectedChatId(conversation.id); setSupportThread(conversation); setSupportUserSearch(""); form.reset();
+      setNotice("Message sent. The user has been notified.");
+      await loadSupportChats();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not start this support conversation."); }
+    finally { setBusy(false); }
   }
   async function sendSupportReply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!selectedChatId) return;
@@ -573,6 +591,7 @@ export function AdminDashboard() {
         {current.id === "signals" && <AdminTradeManager />}
         {current.id === "support" && <>
           <article className="admin-panel admin-support-alerts"><div><span className="admin-support-alert-icon"><Bell size={17}/></span><span><strong>Admin push alerts</strong><small>{adminPushEnabled ? "Deposit, withdrawal, and support alerts are enabled for this device." : "Enable alerts for deposit, withdrawal, and support activity."}</small></span></div><button type="button" className="admin-outline-button" onClick={() => void enableAdminPush()} disabled={busy || adminPushEnabled}>{adminPushEnabled ? "Alerts enabled" : "Enable push alerts"}</button></article>
+          <form className="admin-panel admin-support-start" onSubmit={(event) => void startSupportConversation(event)}><div className="admin-panel-head"><div><h2>Start a conversation</h2><p>Send a private message to any registered user.</p></div></div><label>Find a user<input type="search" value={supportUserSearch} onChange={(event) => setSupportUserSearch(event.target.value)} placeholder="Search by name or email" /></label><label>Registered user<select value={supportUserId} onChange={(event) => setSupportUserId(event.target.value)} required disabled={!supportUsers.length}><option value="">Select a user</option>{supportUsers.filter((user) => `${user.fullName} ${user.email}`.toLowerCase().includes(supportUserSearch.toLowerCase()) || user.id === supportUserId).map((user) => <option key={user.id} value={user.id}>{user.fullName} · {user.email}</option>)}</select></label><label className="admin-support-start-message">Opening message<textarea name="body" placeholder="Write a message to the user" maxLength={4000} rows={2} required /></label><button type="submit" className="admin-primary-button" disabled={busy || !supportUserId || !supportUsers.length}><Send size={15}/> Start chat</button></form>
           <section className="admin-support-workspace"><article className="admin-panel admin-support-inbox"><div className="admin-panel-head"><div><h2>Conversations</h2><p>{supportChats.length} recent chats · updates automatically</p></div><button type="button" className="admin-outline-button" onClick={() => void loadSupportChats()}>Refresh</button></div><div className="admin-support-chat-list">{supportChats.map((chat) => <button type="button" key={chat.id} className={`admin-support-chat-item${selectedChatId === chat.id ? " active" : ""}`} onClick={() => { setSelectedChatId(chat.id); void loadSupportThread(chat.id); }}><span className="admin-support-chat-avatar">{chat.participantType === "guest" ? <UserRound size={17}/> : chat.email.slice(0, 1).toUpperCase()}</span><span className="admin-support-chat-copy"><strong>{chat.email}</strong><small>{chat.lastMessage || "Conversation started"}</small><small>{chat.lastMessageAt ? new Date(chat.lastMessageAt).toLocaleString() : ""}</small></span><span className={`admin-support-chat-type ${chat.participantType}`}>{chat.participantType}{chat.unread && <i aria-label="Unread message"/>}</span></button>)}{!supportChats.length && <div className="admin-empty">No support conversations yet.</div>}</div></article>
             <article className="admin-panel admin-support-thread"><div className="admin-panel-head"><div><h2>{supportThread?.email ?? "Conversation"}</h2><p>{supportThread ? `${supportThread.participantType === "guest" ? "Guest chat" : "Registered user"} · private support thread` : "Select a chat to read and reply."}</p></div></div>{supportThread ? <><div className="admin-support-messages">{supportThread.messages.map((message: SupportMessage, index) => <div className={`admin-support-message ${message.senderType === "admin" ? "admin" : "user"}`} key={`${message.createdAt}-${index}`}><span>{message.senderName}</span><p>{message.body}</p><small>{new Date(message.createdAt).toLocaleString()}</small></div>)}{!supportThread.messages.length && <div className="admin-empty">This conversation has no messages yet.</div>}</div>{supportThread.status === "open" ? <form className="admin-support-reply" onSubmit={(event) => void sendSupportReply(event)}><textarea name="body" placeholder="Write a reply…" maxLength={4000} rows={2} required/><button type="submit" className="admin-primary-button" disabled={busy}><Send size={15}/> Reply</button></form> : <p className="admin-access-hint">This conversation is closed.</p>}</> : <div className="admin-support-thread-empty"><MessageCircle size={25}/><strong>Choose a conversation</strong><span>Messages appear here so your team can respond.</span></div>}</article></section>
         </>}
